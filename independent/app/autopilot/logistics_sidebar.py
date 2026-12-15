@@ -48,13 +48,23 @@ def parse_row(hits,catalog):
     return {'echelon':teams[0],'mission':mission,'remaining':timers[0],
             'completed':completed,'repeats':repeats}
 
+class RosterUncertain(RuntimeError):
+    """Read-only check failed. No assignment may be inferred from this result."""
+
+
+def open_arrow(frame):
+    if getattr(frame,'shape',None)!=(720,1280,3):return False
+    patch=frame[316:404,724:782]
+    return int(((patch[:,:,2]>220)&(patch[:,:,1]>125)&(patch[:,:,0]<90)).sum())>=1150
+
+
 def drawer_rows(frame):
     """Find the yellow team labels even when a swipe ends between two rows."""
     if getattr(frame,'shape',None)!=(720,1280,3):return []
     import numpy as np
     def yellow(img):
         return (img[:,:,2]>220)&(img[:,:,1]>125)&(img[:,:,0]<90)
-    if yellow(frame[316:404,724:782]).sum()<1150:return []
+    if not open_arrow(frame):return []
     band=yellow(frame[:,157:212]).sum(axis=1)>=8
     edges=np.flatnonzero(np.diff(np.r_[False,band,False]))
     spans=[(int(start),int(end)) for start,end in edges.reshape(-1,2)
@@ -76,6 +86,10 @@ class HomeLogistics:
         anchors=drawer_rows(frame)
         if anchors:
             return self.scan(frame,anchors,at)
+        if open_arrow(frame):
+            if self.b.ocr('梯队空闲中|ECHELONS *STANDING *BY',(287,340,289,105),frame):
+                return []
+            raise ValueError('侧栏无可读梯队且未识别空闲提示')
         battle=False
         for i in range(5):
             if i==4 and not battle:break
@@ -95,41 +109,53 @@ class HomeLogistics:
     def scan(self,frame,anchors,at):
         b=self.b
         found={}
-        state=getattr(b,'state',{})
+        # A short roster is provisional until checked against the expedition counter.
         expected={11,12,13,14}
-        if isinstance(state,dict):
-            # Only an explicitly declined return can legitimately be absent.
-            expected.difference_update(r['echelon'] for r in state.get('logistics',[])
-                if r['echelon'] in state.get('logistics_replan_due',[]) and r['due']<=at+5)
+        moved=False
+        unresolved=set()
         previous=None
         reverse=False
         for page in range(12):
-            ids=[]
+            ids=[];unread=False
             if not anchors:raise ValueError('翻页时未确认主菜单侧栏，保留现有派遣')
             for y in anchors:
                 hits=b.ocr('.+',(145,y,580,min(135,720-y)),frame)
                 team=read_team(hits)
-                if team is None:continue
+                if team is None:
+                    unread=True
+                    continue
                 if team in ids:raise ValueError('侧栏同页出现重复队号，保留现有派遣')
                 ids.append(team)
                 if team<=10:
                     if any('后勤支援中' in h.text for h in hits):
                         raise ValueError('非指定梯队正在后勤，保留现有派遣')
                     continue
+                if any(h.text.strip() in ('训练中','作战中') for h in hits):
+                    raise ValueError(f'{team} 队正在执行其他任务，暂不补派')
                 try:row=parse_row(hits,self.catalog)
-                except ValueError:continue
-                if not row or row['echelon']!=team:continue
+                except ValueError:
+                    unresolved.add(team)
+                    unread=True
+                    continue
+                if not row or row['echelon']!=team:
+                    unresolved.add(team)
+                    unread=True
+                    continue
                 row['due']=at+row['remaining']
                 old=found.get(team)
                 if old and (old['mission']!=row['mission'] or old['repeats']!=row['repeats']
                             or abs(old['due']-row['due'])>5):
                     raise ValueError('后勤翻页期间关卡或倒计时变化，未改派')
                 found[team]=row
-            if found and expected.issubset(found):
+                unresolved.discard(team)
+            signature=(tuple(ids),tuple(anchors))
+            if previous and signature!=previous:moved=True
+            compact=(page==0 and len(anchors)<=4 and anchors[0]==65 and all(y==65+140*i for i,y in enumerate(anchors)))
+            exhausted=(signature==previous and (moved or anchors[-1]+130<=720))
+            if expected.issubset(found) or (not unresolved and not unread and ids and (compact or exhausted)):
                 if len({r['mission'] for r in found.values()})!=len(found):
                     raise ValueError('后勤关卡重复，保留现有派遣')
                 return [found[k] for k in sorted(found)]
-            signature=(tuple(ids),tuple(anchors))
             if signature==previous or (14 in ids and 11 not in found):
                 if reverse and previous==signature:break
                 reverse=True
@@ -149,7 +175,7 @@ class HomeLogistics:
             # The first label normally suffices. A battle can occupy that
             # row, so restore the full search before considering a retry.
             probe=(220,100,195,75) if step<2 else region
-            if drawer_rows(frame) or b.ocr('后勤支援中',probe,frame):
+            if open_arrow(frame) or b.ocr('后勤支援中',probe,frame):
                 emit('命中','后勤支援列表，开始核对梯队、剩余次数和倒计时')
                 return
             if step in (0,3,6) and closed_arrow(frame) and b.template('日训_返回基地',frame):
@@ -159,29 +185,50 @@ class HomeLogistics:
             elif step==1:
                 emit('等待','后勤支援列表展开')
             time.sleep(.4)
-        b.fail(f'未确认后勤支援列表，左侧三角已点击 {attempts} 次，保留现有派遣')
+        raise RosterUncertain(f'未确认后勤支援列表，左侧三角已点击 {attempts} 次，保留现有派遣')
 
     def read(self):
         b=self.b;b.home();b.progress.begin('logistics')
         region=(145,65,580,560)
         if not b.template('日训_返回基地'):b.fail('核对后勤前未确认主菜单')
-        self.open_drawer(region)
         try:
-            first=self.sample();time.sleep(1);second=self.sample()
-            previous={r['echelon']:r for r in first}
-            if set(previous)!={r['echelon'] for r in second}:raise ValueError('后勤核对期间梯队列表发生变化')
-            for row in second:
-                old=previous[row['echelon']]
-                if (old['mission']!=row['mission'] or old.get('repeats')!=row.get('repeats')
-                        or old.get('completed')!=row.get('completed') or abs(old['due']-row['due'])>5):
-                    raise ValueError('后勤关卡或倒计时两次识别不一致')
-        except ValueError as exc:b.fail(str(exc))
-        emit('后勤','两次读数一致，收起侧栏 · '+'  '.join(f"{r['echelon']}队 {r['mission']}" for r in second))
-        b.click(760,360)
-        for _ in range(5):
-            frame=b.screen()
-            if closed_arrow(frame) and b.template('日训_返回基地',frame):break
-            time.sleep(.5)
-        else:b.fail('核对后勤后主菜单展开栏未收起')
+            self.open_drawer(region)
+            for attempt in range(3):
+                try:
+                    second=self.read_pair()
+                    break
+                except ValueError as exc:
+                    if attempt==2:raise RosterUncertain(str(exc)) from exc
+                    emit('后勤',f'侧栏未稳定，等待遮罩消失再读：{exc}')
+                    time.sleep(.9)
+        except RosterUncertain:
+            # Close only a positively identified drawer. A new popup is not a drawer.
+            self.close_drawer()
+            raise
+        emit('后勤','两次读数一致，收起侧栏 · '+('  '.join(f"{r['echelon']}队 {r['mission']}" for r in second) or '无后勤行，待核对总数'))
+        self.close_drawer()
         b.progress.checkpoint('主菜单集中核对后勤完成')
         return [{k:v for k,v in r.items() if k!='remaining'} for r in second]
+
+    def read_pair(self):
+        first=self.sample();time.sleep(1);second=self.sample()
+        previous={r['echelon']:r for r in first}
+        if set(previous)!={r['echelon'] for r in second}:raise ValueError('后勤核对期间梯队列表发生变化')
+        for row in second:
+            old=previous[row['echelon']]
+            if (old['mission']!=row['mission'] or old.get('repeats')!=row.get('repeats')
+                    or old.get('completed')!=row.get('completed') or abs(old['due']-row['due'])>5):
+                raise ValueError('后勤关卡或倒计时两次识别不一致')
+        return second
+
+    def close_drawer(self):
+        b=self.b
+        clicked=False
+        for _ in range(8):
+            frame=b.screen()
+            if closed_arrow(frame) and b.template('日训_返回基地',frame):return
+            if not clicked and open_arrow(frame) and b.template('日训_返回基地',frame):
+                b.click(760,360)
+                clicked=True
+            time.sleep(.45)
+        b.fail('核对后勤后主菜单展开栏未确认收起')

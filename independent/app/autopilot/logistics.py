@@ -1,7 +1,8 @@
 """Bounded, OCR-verified logistics navigation; failures preserve the scene."""
 import re
 import time
-from .core import seconds, atomic_json, plan_logistics
+from .core import seconds, atomic_json
+from .logistics_sidebar import RosterUncertain
 
 CHAPTERS = ['零','一','二','三','四','五','六','七','八','九','十','十一','十二','十三']
 
@@ -94,7 +95,7 @@ class Logistics:
             denominator=self.b.ocr(r'^[/／]?4$',(1185,98,35,40),image,only_rec=True)
             if len(numerator)==1 and len(denominator)==1:
                 return int(numerator[0].text)
-            self.b.fail('无法确认已出征梯队数')
+            raise RosterUncertain('无法确认已出征梯队数')
         return int(re.search(r'([0-4])\s*[/／]',hits[0].text).group(1))
 
     def synchronize(self,full=True):
@@ -102,20 +103,34 @@ class Logistics:
         active=self.state.get('logistics',[])
         cancelled=set(self.state.get('logistics_replan_due',[]))
         if active and cancelled=={a['echelon'] for a in active} and all(a['due']<=time.time()+5 for a in active):
-            # All returned teams were explicitly declined for replacement.
-            # This is preparation for dispatch, not reading ongoing timers.
-            self.enter()
-            if self.count()!=0:self.b.fail('准备全部改派，但仍有在途梯队；停止派遣')
             refreshed=[]
         else:
             refreshed=HomeLogistics(self.b,self.by_id).read()
-        present={a['echelon'] for a in refreshed}
-        if any(a['echelon'] not in present and a['due']>time.time()+5 for a in active):
-            self.b.fail('在途后勤在展开栏中缺失；不能推断梯队空闲')
+        if any(a.get('completed')==a.get('repeats') and a.get('repeats') and a['due']<=time.time()+5 for a in refreshed):
+            # Trigger the pending receipt without selecting a running echelon.
+            self.state['logistics']=refreshed
+            self.save()
+            self.enter()
+            self.b.home()
+            raise ReceiptArrived()
+        if len(refreshed)<4:
+            # Old timers may survive manual cancellation or a game restart.
+            # Only accept missing rows after two independent count reads.
+            receipts=getattr(self.b,'receipts',0)
+            self.enter()
+            if receipts!=getattr(self.b,'receipts',0):raise ReceiptArrived()
+            for _ in range(2):
+                count=self.count()
+                if count!=len(refreshed):
+                    raise RosterUncertain(f'侧栏 {len(refreshed)} 队与后勤页 {count}/4 不符，不补派')
+                time.sleep(.35)
+            print(f'已核实后勤 {count}/4，只补派缺少的指定梯队',flush=True)
         pending=self.state.get('dispatch_pending')
         if pending:
             found=next((a for a in refreshed if a['echelon']==pending['echelon']),None)
-            if found and found['mission']!=pending['mission']:
+            if not found:
+                raise RosterUncertain('上次派遣尚未确认，不重复提交')
+            if found['mission']!=pending['mission']:
                 self.b.fail('上次派遣记录与主菜单后勤关卡不一致')
             self.state.pop('dispatch_pending',None)
         for a in refreshed:self.state.setdefault('last_logistics',{})[str(a['echelon'])]=a['mission']
@@ -125,12 +140,6 @@ class Logistics:
         if full:
             self.state.pop('logistics_continue_pending',None)
         self.save()
-        if any(a.get('completed')==a.get('repeats') and a.get('repeats') and a['due']<=time.time()+5 for a in refreshed):
-            # A stale home drawer does not pop the reward by itself. Enter and
-            # leave combat once; never click a roster card (that means recall).
-            self.enter()
-            self.b.home()
-            raise ReceiptArrived()
         return refreshed
 
     def dispatch(self, echelon, mission):
@@ -244,7 +253,7 @@ class Logistics:
         plan=replacement_plan(self.rows,stock,rates,active,free,self.state.get('last_logistics',{}),time.time(),cfg,focus)
         atomic_json(self.b.root/'state/latest-plan.json',plan)
         print('后勤方案：'+str(plan['assignments']),flush=True)
-        if plan['assignments']:self.enter()
+        # synchronize() already opened the logistics page for a short roster.
         for a in plan['assignments']:
             self.dispatch(a['echelon'],a['mission'])
         if plan['assignments']:

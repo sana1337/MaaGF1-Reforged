@@ -165,24 +165,25 @@ class SidebarTests(unittest.TestCase):
     def test_duplicate_or_bad_timer_rejected(self):
         for additions in ([hit('11',150),hit('12',160)],[hit('11',150),hit('09:00:00',540)]):
             with self.assertRaises(ValueError):parse_row([hit('后勤支援中',240),hit('0-2',240),hit('02:42:37',540)]+additions,CATALOG)
-    @patch('autopilot.logistics_sidebar.closed_arrow',return_value=True)
+    @patch('autopilot.logistics_sidebar.closed_arrow',side_effect=[True,False,True])
     @patch('autopilot.logistics_sidebar.time.sleep')
     def test_read_opens_drawer_and_closes_it_without_battle_navigation(self,_,arrow):
         b=Mock();b.template.return_value=True;b.ocr.side_effect=[[],[hit('后勤支援中',240)],[]]
         reader=HomeLogistics(b,CATALOG)
         row={'echelon':11,'mission':'0-2','remaining':100,'due':time.time()+100}
         reader.sample=Mock(return_value=[row])
-        result=reader.read()
+        with patch('autopilot.logistics_sidebar.open_arrow',side_effect=[False,False,True]):
+            result=reader.read()
         self.assertEqual([c.args for c in b.click.call_args_list],[(20,360),(760,360)])
         b.run.assert_not_called();self.assertEqual(result[0]['echelon'],11)
     @patch('autopilot.logistics_sidebar.HomeLogistics.read')
-    def test_sync_never_enters_chapters_or_inspects_missions(self,read):
-        b=Mock();state={'logistics':[{'echelon':11,'mission':'0-2','due':time.time()+100}]}
+    def test_full_sync_never_enters_chapters_or_inspects_missions(self,read):
+        b=Mock();state={'logistics':[{'echelon':i,'mission':m,'due':time.time()+100} for i,m in enumerate(['0-2','7-1','12-2','13-4'],11)]}
         read.return_value=state['logistics']
         obj=Logistics(b,list(CATALOG.values()),state,Mock());obj.enter=Mock();obj.inspect=Mock();obj.count=Mock()
         obj.synchronize()
         obj.enter.assert_not_called();obj.inspect.assert_not_called();obj.count.assert_not_called()
-    def test_zero_team_check_only_for_explicit_all_returned_replacement(self):
+    def test_zero_team_check_for_explicit_all_returned_replacement(self):
         b=Mock();state={'logistics':[{'echelon':11,'mission':'0-2','due':time.time()-30}],
             'logistics_replan_due':[11]}
         obj=Logistics(b,list(CATALOG.values()),state,Mock());obj.enter=Mock();obj.count=Mock(return_value=0);obj.inspect=Mock()

@@ -3,7 +3,7 @@ import time
 import gc
 from .core import load_json,atomic_json,validate_catalog,learn_rates,daily_time
 from .runtime import Bridge,task_options
-from .logistics import Logistics
+from .logistics import Logistics, RosterUncertain
 from .routines import Routines
 from .farm_profiles import PROFILES
 from .logistics_policy import resource_check_delay
@@ -49,7 +49,9 @@ class Scheduler:
     def due_at(self):
         now=time.time()
         values=[now+resource_check_delay(self.state['stock'],self.state['rates'].get(self.state['mode'],{}),self.state['mode'],self.cfg)]
-        values += [a['due']+3 for a in self.state['logistics']]
+        retry=self.state.get('logistics_retry_at',0)
+        if retry:values.append(retry)
+        else:values += [a['due']+3 for a in self.state['logistics']]
         values += [self.routine_due(k,now) for k,v in self.cfg['routine'].items() if v['enabled']]
         return max(now, min(values))
 
@@ -77,13 +79,20 @@ class Scheduler:
         started=self.b.game_process.create_time()
         if short and not verified(self.state,'logistics',started,time.time()):
             from .logistics_sidebar import HomeLogistics
-            rows=HomeLogistics(self.b,{r['id']:r for r in self.catalog}).read()
-            self.state.update(logistics=rows,logistics_checked=time.time(),
-                              logistics_timer_source='主菜单左侧展开栏')
-            self.save()
+            try:
+                rows=HomeLogistics(self.b,{r['id']:r for r in self.catalog}).read()
+            except RosterUncertain as exc:
+                print('单次任务后勤状态待核实：'+str(exc),flush=True)
+            else:
+                # A display-only refresh must not turn an incomplete list into free teams.
+                if len(rows)==4:
+                    self.state.update(logistics=rows,logistics_checked=time.time(),
+                                      logistics_timer_source='主菜单左侧展开栏')
+                    self.save()
         Routines(self).refresh(started)
 
     def logistics_due(self):
+        if self.state.get('logistics_retry_at'):return time.time()>=self.state['logistics_retry_at']
         active=self.state['logistics']
         return (len(active)<4 or bool(self.state.get('logistics_replan_due'))
                 or any(a['due']<=time.time()+3 for a in active))
@@ -93,7 +102,18 @@ class Scheduler:
             stock=self.b.stock()
         rates=self.state['rates'].get(mode,{})
         def service(stock,full):
-            changed=logistics.service(stock,rates,self.cfg['logistics'],full=full)
+            try:
+                changed=logistics.service(stock,rates,self.cfg['logistics'],full=full)
+            except RosterUncertain as exc:
+                # Only a verified return home can resume farming. Halt and user
+                # stop propagate normally, including during the return itself.
+                self.b.home()
+                self.state.pop('logistics_checked',None)
+                self.state['logistics_retry_at']=time.time()+300
+                self.save()
+                print(f'后勤核对暂缓：{exc}。继续主任务，五分钟后复查',flush=True)
+                return self.b.stock()
+            if self.state.pop('logistics_retry_at',None):self.save()
             return stock if changed is False else self.b.stock()
         if initial or self.logistics_due():
             stock=service(stock,initial)
