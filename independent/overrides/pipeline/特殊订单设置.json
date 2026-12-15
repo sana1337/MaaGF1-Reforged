@@ -1,0 +1,12 @@
+{
+  "特殊订单_配置": {
+    "recognition": "DirectHit",
+    "action": "DoNothing",
+    "next": [],
+    "attach": {
+      "first": "夜战装备",
+      "second": "状态弹",
+      "first_count": 10
+    }
+  }
+}

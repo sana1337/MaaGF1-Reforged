@@ -1,0 +1,37 @@
+{
+  "周常5-4E_首战再战": {
+    "recognition": "OCR",
+    "roi": [
+      277,
+      572,
+      188,
+      73
+    ],
+    "expected": "再次作战",
+    "action": "LongPress",
+    "duration": 50,
+    "target": [
+      332,
+      591,
+      1,
+      1
+    ],
+    "rate_limit": 1200,
+    "post_delay": 1000,
+    "next": [
+      "5-4菜单",
+      "5-4e开始作战"
+    ],
+    "max_hit": 1
+  },
+  "周常5-4E_第二次结算": {
+    "recognition": "OCR",
+    "roi": [
+      277,
+      572,
+      188,
+      73
+    ],
+    "expected": "再次作战"
+  }
+}

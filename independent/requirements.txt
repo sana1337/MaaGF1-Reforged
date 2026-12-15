@@ -1,0 +1,7 @@
+maafw==5.12.3
+MaaAgentBinary==1.0.1
+numpy==2.5.3
+psutil==7.2.2
+pywin32==312
+StrEnum==0.4.15
+xspeedhack==0.0.3

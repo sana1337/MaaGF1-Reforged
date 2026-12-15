@@ -1,0 +1,1087 @@
+{
+  "schema_version": 1,
+  "source": "用户提供的战役 0–13 后勤截图，使用画面中的单次资源奖励和任务时长",
+  "notes": [
+    "每小时收益=单次收益×60÷任务分钟数，未计入领取和重新派遣耗时。",
+    "奖励保留截图显示值，不额外叠加奖励倍率。",
+    "后勤调度按资源需求比较各关卡每小时收益。"
+  ],
+  "logistics_echelons": [
+    11,
+    12,
+    13,
+    14
+  ],
+  "resource_labels": {
+    "manpower": "人力",
+    "ammo": "弹药",
+    "rations": "口粮",
+    "parts": "零件"
+  },
+  "missions": [
+    {
+      "id": "0-1",
+      "chapter": 0,
+      "mission": 1,
+      "name": "应援训练",
+      "duration_minutes": 50,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 160,
+        "rations": 160,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 192,
+        "rations": 192,
+        "parts": 0
+      }
+    },
+    {
+      "id": "0-2",
+      "chapter": 0,
+      "mission": 2,
+      "name": "梯队集训",
+      "duration_minutes": 180,
+      "rewards_per_run": {
+        "manpower": 610,
+        "ammo": 0,
+        "rations": 0,
+        "parts": 388
+      },
+      "rewards_per_hour": {
+        "manpower": 203.333333,
+        "ammo": 0,
+        "rations": 0,
+        "parts": 129.333333
+      }
+    },
+    {
+      "id": "0-3",
+      "chapter": 0,
+      "mission": 3,
+      "name": "特种支援",
+      "duration_minutes": 720,
+      "rewards_per_run": {
+        "manpower": 999,
+        "ammo": 999,
+        "rations": 999,
+        "parts": 277
+      },
+      "rewards_per_hour": {
+        "manpower": 83.25,
+        "ammo": 83.25,
+        "rations": 83.25,
+        "parts": 23.083333
+      }
+    },
+    {
+      "id": "0-4",
+      "chapter": 0,
+      "mission": 4,
+      "name": "联合演习",
+      "duration_minutes": 1440,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 1332,
+        "rations": 888,
+        "parts": 832
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 55.5,
+        "rations": 37,
+        "parts": 34.666667
+      }
+    },
+    {
+      "id": "1-1",
+      "chapter": 1,
+      "mission": 1,
+      "name": "热身运动",
+      "duration_minutes": 15,
+      "rewards_per_run": {
+        "manpower": 11,
+        "ammo": 33,
+        "rations": 16,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 44,
+        "ammo": 132,
+        "rations": 64,
+        "parts": 0
+      }
+    },
+    {
+      "id": "1-2",
+      "chapter": 1,
+      "mission": 2,
+      "name": "巡逻戒严",
+      "duration_minutes": 30,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 44,
+        "rations": 66,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 88,
+        "rations": 132,
+        "parts": 0
+      }
+    },
+    {
+      "id": "1-3",
+      "chapter": 1,
+      "mission": 3,
+      "name": "伤员搬运",
+      "duration_minutes": 60,
+      "rewards_per_run": {
+        "manpower": 33,
+        "ammo": 0,
+        "rations": 33,
+        "parts": 11
+      },
+      "rewards_per_hour": {
+        "manpower": 33,
+        "ammo": 0,
+        "rations": 33,
+        "parts": 11
+      }
+    },
+    {
+      "id": "1-4",
+      "chapter": 1,
+      "mission": 4,
+      "name": "全境搜查",
+      "duration_minutes": 120,
+      "rewards_per_run": {
+        "manpower": 177,
+        "ammo": 177,
+        "rations": 0,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 88.5,
+        "ammo": 88.5,
+        "rations": 0,
+        "parts": 0
+      }
+    },
+    {
+      "id": "2-1",
+      "chapter": 2,
+      "mission": 1,
+      "name": "前线侦查",
+      "duration_minutes": 40,
+      "rewards_per_run": {
+        "manpower": 111,
+        "ammo": 0,
+        "rations": 0,
+        "parts": 33
+      },
+      "rewards_per_hour": {
+        "manpower": 166.5,
+        "ammo": 0,
+        "rations": 0,
+        "parts": 49.5
+      }
+    },
+    {
+      "id": "2-2",
+      "chapter": 2,
+      "mission": 2,
+      "name": "后方运输",
+      "duration_minutes": 90,
+      "rewards_per_run": {
+        "manpower": 66,
+        "ammo": 222,
+        "rations": 88,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 44,
+        "ammo": 148,
+        "rations": 58.666667,
+        "parts": 0
+      }
+    },
+    {
+      "id": "2-3",
+      "chapter": 2,
+      "mission": 3,
+      "name": "工厂快递",
+      "duration_minutes": 240,
+      "rewards_per_run": {
+        "manpower": 11,
+        "ammo": 11,
+        "rations": 11,
+        "parts": 255
+      },
+      "rewards_per_hour": {
+        "manpower": 2.75,
+        "ammo": 2.75,
+        "rations": 2.75,
+        "parts": 63.75
+      }
+    },
+    {
+      "id": "2-4",
+      "chapter": 2,
+      "mission": 4,
+      "name": "采集数据",
+      "duration_minutes": 360,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 277,
+        "rations": 666,
+        "parts": 66
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 46.166667,
+        "rations": 111,
+        "parts": 11
+      }
+    },
+    {
+      "id": "3-1",
+      "chapter": 3,
+      "mission": 1,
+      "name": "强化工事",
+      "duration_minutes": 20,
+      "rewards_per_run": {
+        "manpower": 55,
+        "ammo": 0,
+        "rations": 83,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 165,
+        "ammo": 0,
+        "rations": 249,
+        "parts": 0
+      }
+    },
+    {
+      "id": "3-2",
+      "chapter": 3,
+      "mission": 2,
+      "name": "截获密报",
+      "duration_minutes": 45,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 133,
+        "rations": 77,
+        "parts": 33
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 177.333333,
+        "rations": 102.666667,
+        "parts": 44
+      }
+    },
+    {
+      "id": "3-3",
+      "chapter": 3,
+      "mission": 3,
+      "name": "交通管制",
+      "duration_minutes": 90,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 333,
+        "rations": 0,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 222,
+        "rations": 0,
+        "parts": 0
+      }
+    },
+    {
+      "id": "3-4",
+      "chapter": 3,
+      "mission": 4,
+      "name": "封锁密道",
+      "duration_minutes": 300,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 0,
+        "rations": 333,
+        "parts": 333
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 0,
+        "rations": 66.6,
+        "parts": 66.6
+      }
+    },
+    {
+      "id": "4-1",
+      "chapter": 4,
+      "mission": 1,
+      "name": "视野支援",
+      "duration_minutes": 60,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 205,
+        "rations": 205,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 205,
+        "rations": 205,
+        "parts": 0
+      }
+    },
+    {
+      "id": "4-2",
+      "chapter": 4,
+      "mission": 2,
+      "name": "切断补给",
+      "duration_minutes": 120,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 0,
+        "rations": 0,
+        "parts": 233
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 0,
+        "rations": 0,
+        "parts": 116.5
+      }
+    },
+    {
+      "id": "4-3",
+      "chapter": 4,
+      "mission": 3,
+      "name": "窃取地图",
+      "duration_minutes": 360,
+      "rewards_per_run": {
+        "manpower": 888,
+        "ammo": 610,
+        "rations": 0,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 148,
+        "ammo": 101.666667,
+        "rations": 0,
+        "parts": 0
+      }
+    },
+    {
+      "id": "4-4",
+      "chapter": 4,
+      "mission": 4,
+      "name": "坐标定位",
+      "duration_minutes": 480,
+      "rewards_per_run": {
+        "manpower": 444,
+        "ammo": 444,
+        "rations": 444,
+        "parts": 166
+      },
+      "rewards_per_hour": {
+        "manpower": 55.5,
+        "ammo": 55.5,
+        "rations": 55.5,
+        "parts": 20.75
+      }
+    },
+    {
+      "id": "5-1",
+      "chapter": 5,
+      "mission": 1,
+      "name": "例行检阅",
+      "duration_minutes": 30,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 0,
+        "rations": 111,
+        "parts": 49
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 0,
+        "rations": 222,
+        "parts": 98
+      }
+    },
+    {
+      "id": "5-2",
+      "chapter": 5,
+      "mission": 2,
+      "name": "现场救援",
+      "duration_minutes": 150,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 666,
+        "rations": 333,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 266.4,
+        "rations": 133.2,
+        "parts": 0
+      }
+    },
+    {
+      "id": "5-3",
+      "chapter": 5,
+      "mission": 3,
+      "name": "路线追踪",
+      "duration_minutes": 240,
+      "rewards_per_run": {
+        "manpower": 888,
+        "ammo": 444,
+        "rations": 444,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 222,
+        "ammo": 111,
+        "rations": 111,
+        "parts": 0
+      }
+    },
+    {
+      "id": "5-4",
+      "chapter": 5,
+      "mission": 4,
+      "name": "维稳工作",
+      "duration_minutes": 420,
+      "rewards_per_run": {
+        "manpower": 111,
+        "ammo": 0,
+        "rations": 0,
+        "parts": 777
+      },
+      "rewards_per_hour": {
+        "manpower": 15.857143,
+        "ammo": 0,
+        "rations": 0,
+        "parts": 111
+      }
+    },
+    {
+      "id": "6-1",
+      "chapter": 6,
+      "mission": 1,
+      "name": "协助救援",
+      "duration_minutes": 120,
+      "rewards_per_run": {
+        "manpower": 333,
+        "ammo": 333,
+        "rations": 0,
+        "parts": 111
+      },
+      "rewards_per_hour": {
+        "manpower": 166.5,
+        "ammo": 166.5,
+        "rations": 0,
+        "parts": 55.5
+      }
+    },
+    {
+      "id": "6-2",
+      "chapter": 6,
+      "mission": 2,
+      "name": "远程侦查",
+      "duration_minutes": 180,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 222,
+        "rations": 610,
+        "parts": 111
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 74,
+        "rations": 203.333333,
+        "parts": 37
+      }
+    },
+    {
+      "id": "6-3",
+      "chapter": 6,
+      "mission": 3,
+      "name": "提取科技",
+      "duration_minutes": 300,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 0,
+        "rations": 222,
+        "parts": 555
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 0,
+        "rations": 44.4,
+        "parts": 111
+      }
+    },
+    {
+      "id": "6-4",
+      "chapter": 6,
+      "mission": 4,
+      "name": "战场搜索",
+      "duration_minutes": 720,
+      "rewards_per_run": {
+        "manpower": 888,
+        "ammo": 888,
+        "rations": 888,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 74,
+        "ammo": 74,
+        "rations": 74,
+        "parts": 0
+      }
+    },
+    {
+      "id": "7-1",
+      "chapter": 7,
+      "mission": 1,
+      "name": "监视据点",
+      "duration_minutes": 150,
+      "rewards_per_run": {
+        "manpower": 721,
+        "ammo": 0,
+        "rations": 721,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 288.4,
+        "ammo": 0,
+        "rations": 288.4,
+        "parts": 0
+      }
+    },
+    {
+      "id": "7-2",
+      "chapter": 7,
+      "mission": 2,
+      "name": "接应队友",
+      "duration_minutes": 240,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 721,
+        "rations": 0,
+        "parts": 333
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 180.25,
+        "rations": 0,
+        "parts": 83.25
+      }
+    },
+    {
+      "id": "7-3",
+      "chapter": 7,
+      "mission": 3,
+      "name": "清理道路",
+      "duration_minutes": 330,
+      "rewards_per_run": {
+        "manpower": 999,
+        "ammo": 666,
+        "rations": 666,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 181.636364,
+        "ammo": 121.090909,
+        "rations": 121.090909,
+        "parts": 0
+      }
+    },
+    {
+      "id": "7-4",
+      "chapter": 7,
+      "mission": 4,
+      "name": "追踪傀儡",
+      "duration_minutes": 480,
+      "rewards_per_run": {
+        "manpower": 277,
+        "ammo": 277,
+        "rations": 277,
+        "parts": 666
+      },
+      "rewards_per_hour": {
+        "manpower": 34.625,
+        "ammo": 34.625,
+        "rations": 34.625,
+        "parts": 83.25
+      }
+    },
+    {
+      "id": "8-1",
+      "chapter": 8,
+      "mission": 1,
+      "name": "筹集资料",
+      "duration_minutes": 60,
+      "rewards_per_run": {
+        "manpower": 166,
+        "ammo": 166,
+        "rations": 166,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 166,
+        "ammo": 166,
+        "rations": 166,
+        "parts": 0
+      }
+    },
+    {
+      "id": "8-2",
+      "chapter": 8,
+      "mission": 2,
+      "name": "解析碎片",
+      "duration_minutes": 180,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 0,
+        "rations": 0,
+        "parts": 499
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 0,
+        "rations": 0,
+        "parts": 166.333333
+      }
+    },
+    {
+      "id": "8-3",
+      "chapter": 8,
+      "mission": 3,
+      "name": "勘探现场",
+      "duration_minutes": 360,
+      "rewards_per_run": {
+        "manpower": 444,
+        "ammo": 888,
+        "rations": 888,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 74,
+        "ammo": 148,
+        "rations": 148,
+        "parts": 0
+      }
+    },
+    {
+      "id": "8-4",
+      "chapter": 8,
+      "mission": 4,
+      "name": "修订路线",
+      "duration_minutes": 540,
+      "rewards_per_run": {
+        "manpower": 1665,
+        "ammo": 444,
+        "rations": 444,
+        "parts": 111
+      },
+      "rewards_per_hour": {
+        "manpower": 185,
+        "ammo": 49.333333,
+        "rations": 49.333333,
+        "parts": 12.333333
+      }
+    },
+    {
+      "id": "9-1",
+      "chapter": 9,
+      "mission": 1,
+      "name": "清理哨站",
+      "duration_minutes": 30,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 0,
+        "rations": 111,
+        "parts": 55
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 0,
+        "rations": 222,
+        "parts": 110
+      }
+    },
+    {
+      "id": "9-2",
+      "chapter": 9,
+      "mission": 2,
+      "name": "探测信号",
+      "duration_minutes": 90,
+      "rewards_per_run": {
+        "manpower": 199,
+        "ammo": 0,
+        "rations": 199,
+        "parts": 111
+      },
+      "rewards_per_hour": {
+        "manpower": 132.666667,
+        "ammo": 0,
+        "rations": 132.666667,
+        "parts": 74
+      }
+    },
+    {
+      "id": "9-3",
+      "chapter": 9,
+      "mission": 3,
+      "name": "快速营救",
+      "duration_minutes": 270,
+      "rewards_per_run": {
+        "manpower": 832,
+        "ammo": 832,
+        "rations": 0,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 184.888889,
+        "ammo": 184.888889,
+        "rations": 0,
+        "parts": 0
+      }
+    },
+    {
+      "id": "9-4",
+      "chapter": 9,
+      "mission": 4,
+      "name": "紧急压制",
+      "duration_minutes": 420,
+      "rewards_per_run": {
+        "manpower": 555,
+        "ammo": 999,
+        "rations": 999,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 79.285714,
+        "ammo": 142.714286,
+        "rations": 142.714286,
+        "parts": 0
+      }
+    },
+    {
+      "id": "10-1",
+      "chapter": 10,
+      "mission": 1,
+      "name": "协助验证",
+      "duration_minutes": 40,
+      "rewards_per_run": {
+        "manpower": 155,
+        "ammo": 222,
+        "rations": 0,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 232.5,
+        "ammo": 333,
+        "rations": 0,
+        "parts": 0
+      }
+    },
+    {
+      "id": "10-2",
+      "chapter": 10,
+      "mission": 2,
+      "name": "前线支援",
+      "duration_minutes": 100,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 266,
+        "rations": 199,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 159.6,
+        "rations": 119.4,
+        "parts": 0
+      }
+    },
+    {
+      "id": "10-3",
+      "chapter": 10,
+      "mission": 3,
+      "name": "腹地侦察",
+      "duration_minutes": 320,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 532,
+        "rations": 532,
+        "parts": 333
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 99.75,
+        "rations": 99.75,
+        "parts": 62.4375
+      }
+    },
+    {
+      "id": "10-4",
+      "chapter": 10,
+      "mission": 4,
+      "name": "夺取通讯",
+      "duration_minutes": 600,
+      "rewards_per_run": {
+        "manpower": 732,
+        "ammo": 732,
+        "rations": 732,
+        "parts": 366
+      },
+      "rewards_per_hour": {
+        "manpower": 73.2,
+        "ammo": 73.2,
+        "rations": 73.2,
+        "parts": 36.6
+      }
+    },
+    {
+      "id": "11-1",
+      "chapter": 11,
+      "mission": 1,
+      "name": "人员输送",
+      "duration_minutes": 240,
+      "rewards_per_run": {
+        "manpower": 388,
+        "ammo": 1165,
+        "rations": 0,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 97,
+        "ammo": 291.25,
+        "rations": 0,
+        "parts": 0
+      }
+    },
+    {
+      "id": "11-2",
+      "chapter": 11,
+      "mission": 2,
+      "name": "破解监视",
+      "duration_minutes": 240,
+      "rewards_per_run": {
+        "manpower": 399,
+        "ammo": 599,
+        "rations": 599,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 99.75,
+        "ammo": 149.75,
+        "rations": 149.75,
+        "parts": 0
+      }
+    },
+    {
+      "id": "11-3",
+      "chapter": 11,
+      "mission": 3,
+      "name": "外观伪装",
+      "duration_minutes": 480,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 832,
+        "rations": 1665,
+        "parts": 277
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 104,
+        "rations": 208.125,
+        "parts": 34.625
+      }
+    },
+    {
+      "id": "11-4",
+      "chapter": 11,
+      "mission": 4,
+      "name": "突击支援",
+      "duration_minutes": 600,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 1831,
+        "rations": 0,
+        "parts": 999
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 183.1,
+        "rations": 0,
+        "parts": 99.9
+      }
+    },
+    {
+      "id": "12-1",
+      "chapter": 12,
+      "mission": 1,
+      "name": "维护装备",
+      "duration_minutes": 60,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 244,
+        "rations": 244,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 244,
+        "rations": 244,
+        "parts": 0
+      }
+    },
+    {
+      "id": "12-2",
+      "chapter": 12,
+      "mission": 2,
+      "name": "传输谍报",
+      "duration_minutes": 90,
+      "rewards_per_run": {
+        "manpower": 399,
+        "ammo": 0,
+        "rations": 0,
+        "parts": 133
+      },
+      "rewards_per_hour": {
+        "manpower": 266,
+        "ammo": 0,
+        "rations": 0,
+        "parts": 88.666667
+      }
+    },
+    {
+      "id": "12-3",
+      "chapter": 12,
+      "mission": 3,
+      "name": "干预敌兵",
+      "duration_minutes": 540,
+      "rewards_per_run": {
+        "manpower": 888,
+        "ammo": 1332,
+        "rations": 1332,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 98.666667,
+        "ammo": 148,
+        "rations": 148,
+        "parts": 0
+      }
+    },
+    {
+      "id": "12-4",
+      "chapter": 12,
+      "mission": 4,
+      "name": "建立基站",
+      "duration_minutes": 720,
+      "rewards_per_run": {
+        "manpower": 1998,
+        "ammo": 0,
+        "rations": 1998,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 166.5,
+        "ammo": 0,
+        "rations": 166.5,
+        "parts": 0
+      }
+    },
+    {
+      "id": "13-1",
+      "chapter": 13,
+      "mission": 1,
+      "name": "紧急救护",
+      "duration_minutes": 180,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 0,
+        "rations": 1332,
+        "parts": 0
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 0,
+        "rations": 444,
+        "parts": 0
+      }
+    },
+    {
+      "id": "13-2",
+      "chapter": 13,
+      "mission": 2,
+      "name": "破袭交通",
+      "duration_minutes": 360,
+      "rewards_per_run": {
+        "manpower": 888,
+        "ammo": 888,
+        "rations": 888,
+        "parts": 333
+      },
+      "rewards_per_hour": {
+        "manpower": 148,
+        "ammo": 148,
+        "rations": 148,
+        "parts": 55.5
+      }
+    },
+    {
+      "id": "13-3",
+      "chapter": 13,
+      "mission": 3,
+      "name": "回收军备",
+      "duration_minutes": 1440,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 4440,
+        "rations": 0,
+        "parts": 1332
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 185,
+        "rations": 0,
+        "parts": 55.5
+      }
+    },
+    {
+      "id": "13-4",
+      "chapter": 13,
+      "mission": 4,
+      "name": "解构残骸",
+      "duration_minutes": 360,
+      "rewards_per_run": {
+        "manpower": 0,
+        "ammo": 0,
+        "rations": 0,
+        "parts": 1110
+      },
+      "rewards_per_hour": {
+        "manpower": 0,
+        "ammo": 0,
+        "rations": 0,
+        "parts": 185
+      }
+    }
+  ]
+}

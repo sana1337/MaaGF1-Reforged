@@ -1,0 +1,127 @@
+{
+  "daily_start": "00:05",
+  "resource_check_seconds": 3600,
+  "initial_resource_check_seconds": 900,
+  "farm_tasks": {
+    "gray": "灰域探查倍速适配",
+    "advance": "3.资源 - Advanced0元购",
+    "134": "13-4倍速适配"
+  },
+  "resources": {
+    "reserve": {
+      "manpower": 20000,
+      "ammo": 20000,
+      "rations": 20000,
+      "parts": 10000
+    }
+  },
+  "logistics": {
+    "low_threshold": {
+      "manpower": 20000,
+      "ammo": 20000,
+      "rations": 20000,
+      "parts": 10000
+    },
+    "recovered_threshold": {
+      "manpower": 60000,
+      "ammo": 60000,
+      "rations": 60000,
+      "parts": 20000
+    },
+    "storage_cap": {
+      "manpower": 300000,
+      "ammo": 300000,
+      "rations": 300000,
+      "parts": 300000
+    },
+    "target": {
+      "manpower": 100000,
+      "ammo": 100000,
+      "rations": 100000,
+      "parts": 40000
+    },
+    "horizon_hours": 8,
+    "dispatch_overhead_seconds": 20,
+    "pickup_delay_seconds": 60,
+    "visit_penalty": 5e-05,
+    "exclude": []
+  },
+  "routine": {
+    "train": {
+      "enabled": true,
+      "entry": "日训_入口"
+    },
+    "fusion": {
+      "enabled": true,
+      "entry": "日训_基地战斗"
+    },
+    "camp": {
+      "enabled": true,
+      "entry": "营地_入口"
+    },
+    "pool": {
+      "enabled": true,
+      "entry": "收归_入口",
+      "check_seconds": 3600
+    },
+    "orders": {
+      "enabled": true
+    },
+    "weekly": {
+      "enabled": true,
+      "entry": "周常5-4E_入口"
+    },
+    "dormitory": {
+      "enabled": true,
+      "speed": 3
+    },
+    "chess": {
+      "enabled": true,
+      "speed": 3,
+      "stop_quota": 100,
+      "max_games_per_check": 20
+    }
+  },
+  "guard": {
+    "loop_guard": {
+      "repeat_seconds": 30,
+      "retry_cooldown_seconds": 1800
+    },
+    "pause_on_focus_loss": false,
+    "no_progress_seconds": 180,
+    "task_no_progress_seconds": {
+      "gray": 360,
+      "advance": 240,
+      "134": 360,
+      "weekly": 600,
+      "pool": 240,
+      "chess": 600,
+      "dormitory": 180
+    },
+    "round_timeout_seconds": {
+      "gray": 900,
+      "advance": 600,
+      "weekly": 1800,
+      "train": 600,
+      "camp": 600,
+      "pool": 2400,
+      "legacy": 1800,
+      "chess": 1800,
+      "dormitory": 600
+    },
+    "handle_soft": 60000,
+    "handle_hard": 100000,
+    "milestones": [
+      "灰域_结算检测",
+      "ad逃亡_开始作战1",
+      "134重置_提前再次作战",
+      "收归_结算",
+      "日训_四周关闭奖励",
+      "周常5-4E_首战再战",
+      "周常5-4E_第二次结算",
+      "兵棋战斗_进入买卡",
+      "宿舍_点击下一个宿舍"
+    ]
+  },
+  "inference_provider": "cpu"
+}

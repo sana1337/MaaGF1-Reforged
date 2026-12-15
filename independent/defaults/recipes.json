@@ -1,0 +1,1443 @@
+{
+  "灰域探查倍速适配": {
+    "entry": "!开始打灰",
+    "overrides": {
+      "灰域_选择地图": {
+        "expected": "结"
+      },
+      "灰域_检测": {
+        "post_delay": 0
+      },
+      "灰域_确认切换": {
+        "post_delay": 1000
+      },
+      "灰域_代理确认": {
+        "post_delay": 18000
+      },
+      "灰域_结算检测": {
+        "post_delay": 2000
+      },
+      "灰域_出击奇遇": {
+        "next": [
+          "灰域_奇遇代理",
+          "灰域_出击奇遇",
+          "灰域_进入灰域",
+          "[JumpBack]public二星人形回收_人形回收",
+          "[JumpBack]public拆人形_人形回收"
+        ]
+      }
+    }
+  },
+  "3.资源 - Advanced0元购": {
+    "entry": "!莫比乌斯带上的ad逃亡",
+    "overrides": {
+      "ad逃亡_切换难度": {
+        "expected": [
+          "普通",
+          "噩梦"
+        ]
+      },
+      "ad逃亡_部署梯队": {
+        "target": [
+          664,
+          163,
+          1,
+          1
+        ]
+      }
+    }
+  },
+  "13-4倍速适配": {
+    "entry": "134一体_入口",
+    "overrides": {
+      "134部署_布置完成": {
+        "next": "134部署_弹药检查new"
+      },
+      "134战斗_执行计划": {
+        "next": [
+          "134耗尽处理_检测耗尽",
+          "134重置_再次作战",
+          "[JumpBack]134重置_关闭角色展示",
+          "[JumpBack]134重置_关闭战利品",
+          "[JumpBack]public_不中断计划"
+        ],
+        "post_delay": 250,
+        "duration": 120
+      },
+      "134战斗_1队选中判定": {
+        "next": [
+          "134战斗_出现妖精技能释放",
+          "134倍速_识别计划按钮"
+        ],
+        "timeout": 6000
+      },
+      "134战斗_点击补给": {
+        "next": [
+          "134倍速适配_检测补给成功入口",
+          "[JumpBack]134地图初始化_长按修正"
+        ],
+        "duration": 120,
+        "post_delay": 500
+      },
+      "134重置_再战连点9": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": [
+          "134重置_等待回图1"
+        ],
+        "post_delay": 0
+      },
+      "134倍速适配_新角色图标": {
+        "next": [],
+        "duration": 120,
+        "post_delay": 500
+      },
+      "134战斗_巡游者_确认": {
+        "next": [
+          "134战斗_钢狮"
+        ]
+      },
+      "自动进入关卡_关卡选项": {
+        "next": [
+          "自动进入关卡_13-4_开始"
+        ]
+      },
+      "自动进入关卡_13-4_普通作战": {
+        "target": [
+          1000,
+          596,
+          1,
+          1
+        ],
+        "action": "LongPress",
+        "duration": 90,
+        "post_delay": 1800,
+        "next": [
+          "134恢复_进入遗留作战",
+          "134一体_地图",
+          "[JumpBack]public拆人形_人形回收"
+        ],
+        "timeout": 30000
+      },
+      "134地图初始化_长按修正": {
+        "duration": 120,
+        "post_delay": 250
+      },
+      "134部署_点击2队new": {
+        "recognition": "And",
+        "all_of": [
+          {
+            "sub_name": "134补给地图锚点",
+            "recognition": "TemplateMatch",
+            "template": "combat/levelUp/13-4/init.png",
+            "roi": [
+              486,
+              480,
+              85,
+              99
+            ],
+            "threshold": 0.85
+          },
+          {
+            "sub_name": "134补给二队标识",
+            "recognition": "TemplateMatch",
+            "template": "combat/levelUp/13-4/map_team2.png",
+            "roi": [
+              39,
+              377,
+              426,
+              200
+            ],
+            "threshold": 0.9
+          }
+        ],
+        "box_index": 1,
+        "action": "LongPress",
+        "target": true,
+        "target_offset": [
+          -20,
+          10,
+          -17,
+          -23
+        ],
+        "duration": 120,
+        "post_delay": 1000
+      },
+      "134部署_点击部署界面2队new": {
+        "duration": 120,
+        "post_delay": 250
+      },
+      "134战斗_开始作战": {
+        "duration": 120,
+        "post_delay": 250
+      },
+      "134战斗_点击2队单vv准备补给": {
+        "duration": 120,
+        "post_delay": 250
+      },
+      "134战斗_开始作战假点击": {
+        "duration": 120,
+        "post_delay": 250
+      },
+      "134战斗_点击1队图标": {
+        "duration": 120,
+        "post_delay": 1000
+      },
+      "134战斗_点击1队取消": {
+        "duration": 120,
+        "post_delay": 250
+      },
+      "134战斗_点击计划模式": {
+        "recognition": "OCR",
+        "roi": [
+          0,
+          560,
+          185,
+          140
+        ],
+        "expected": "计划模式",
+        "action": "LongPress",
+        "target": true,
+        "duration": 200,
+        "post_delay": 1200,
+        "next": [
+          "134倍速_计划已打开",
+          "134战斗_点击计划模式"
+        ]
+      },
+      "134战斗_巡游者": {
+        "duration": 120,
+        "post_delay": 250
+      },
+      "134战斗_胡蜂": {
+        "duration": 120,
+        "post_delay": 250
+      },
+      "134战斗_钢狮": {
+        "duration": 120,
+        "post_delay": 250
+      },
+      "134战斗_下一回合": {
+        "duration": 120,
+        "post_delay": 250
+      },
+      "134战斗_终点": {
+        "duration": 120,
+        "post_delay": 250
+      },
+      "134编队_点击队伍编成": {
+        "duration": 120,
+        "post_delay": 250
+      },
+      "134编队_选择2队": {
+        "duration": 120,
+        "post_delay": 750,
+        "post_wait_freezes": 0
+      },
+      "134编队_选择2队打手": {
+        "recognition": "And",
+        "all_of": [
+          {
+            "recognition": "OCR",
+            "expected": "阵型编成",
+            "roi": [
+              1060,
+              630,
+              220,
+              90
+            ]
+          },
+          {
+            "recognition": "ColorMatch",
+            "roi": [
+              2,
+              180,
+              114,
+              80
+            ],
+            "method": 4,
+            "lower": [
+              180,
+              130,
+              0
+            ],
+            "upper": [
+              255,
+              220,
+              80
+            ],
+            "count": 1500
+          }
+        ],
+        "action": "LongPress",
+        "target": [
+          230,
+          305,
+          1,
+          1
+        ],
+        "duration": 200,
+        "pre_delay": 200,
+        "post_delay": 700,
+        "post_wait_freezes": 0,
+        "timeout": 6000,
+        "next": [
+          "134编队_显示全部",
+          "134编队_重试打开角色1",
+          "134编队_点击队伍编成"
+        ]
+      },
+      "134编队_显示全部": {
+        "duration": 120,
+        "post_delay": 250
+      },
+      "134编队_选择收藏角色": {
+        "duration": 120,
+        "post_delay": 250
+      },
+      "134编队_收藏未勾选": {
+        "duration": 120,
+        "post_delay": 250
+      },
+      "134编队_选择收藏角色确认": {
+        "duration": 120,
+        "post_delay": 250
+      },
+      "134编队_点击队伍中的打手": {
+        "duration": 120,
+        "post_delay": 250
+      },
+      "134编队_点击1队打手": {
+        "duration": 120,
+        "post_delay": 500
+      },
+      "134编队_确定": {
+        "duration": 120,
+        "post_delay": 400
+      },
+      "134编队_返回地图": {
+        "duration": 120,
+        "post_delay": 1500,
+        "next": [
+          "134编队_缺少队长",
+          "134战斗_开始作战前初始化",
+          "[JumpBack]134部署_部署梯队",
+          "134编队_返回地图",
+          "[JumpBack]134地图初始化_拖到右上角"
+        ]
+      },
+      "134进入_点击134": {
+        "duration": 120,
+        "post_delay": 1000
+      },
+      "134进入_普通作战": {
+        "target": [
+          1000,
+          596,
+          1,
+          1
+        ],
+        "next": [
+          "134恢复_进入遗留作战",
+          "134部署_部署梯队",
+          "134进入_普通作战",
+          "134进入_点击134",
+          "[JumpBack]134地图初始化_拖到右上角",
+          "[JumpBack]public拆人形_人形回收",
+          "[JumpBack]public_返回战斗界面"
+        ]
+      },
+      "134进入_点击作战任务": {
+        "duration": 120,
+        "post_delay": 250
+      },
+      "134部署_部署梯队": {
+        "next": [
+          "134部署_确认1队是否已部署",
+          "134部署_一队位置发现二队",
+          "[JumpBack]134部署_部署1队"
+        ]
+      },
+      "134部署_一队位置发现二队": {
+        "recognition": "TemplateMatch",
+        "template": "combat/levelUp/13-4/map_team2.png",
+        "roi": [690, 380, 110, 100],
+        "threshold": 0.91,
+        "action": "DoNothing",
+        "next": []
+      },
+      "134部署_部署1队": {
+        "recognition": "TemplateMatch",
+        "template": "combat/levelUp/13-4/init.png",
+        "roi": [448, 442, 161, 175],
+        "next": ["134部署_明确选择1队"],
+        "timeout": 15000,
+        "duration": 120,
+        "post_delay": 1500
+      },
+      "134部署_明确选择1队": {
+        "recognition": "And",
+        "all_of": [
+          {"sub_name": "部署一队确认区", "recognition": "OCR", "roi": [1071,592,192,88], "expected": "确定"},
+          {"sub_name": "部署一队编号", "recognition": "OCR", "roi": [68,135,52,98], "expected": "^1$", "threshold": 0.65}
+        ],
+        "box_index": 1,
+        "action": "LongPress",
+        "target": true,
+        "duration": 120,
+        "post_delay": 750,
+        "timeout": 15000,
+        "next": ["134部署_部署1队确定"]
+      },
+      "134部署_部署1队确定": {
+        "expected": ["确定"],
+        "duration": 120,
+        "post_delay": 800
+      },
+      "134部署_部署2队": {
+        "duration": 120,
+        "post_delay": 1500
+      },
+      "134部署_部署2队_点击2队": {
+        "expected": "^2$",
+        "duration": 120,
+        "post_delay": 1500
+      },
+      "134部署_部署2队确定": {
+        "expected": ["确定"],
+        "duration": 120,
+        "post_delay": 1000
+      },
+      "134部署_弹药检查": {
+        "duration": 120,
+        "post_delay": 1500
+      },
+      "134部署_无弹药不编成": {
+        "duration": 120,
+        "post_delay": 500
+      },
+      "134重置_再战连点1": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": [
+          "134重置_等待回图1"
+        ],
+        "post_delay": 0
+      },
+      "134重置_再战连点2": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": [
+          "134重置_等待回图1"
+        ],
+        "post_delay": 0
+      },
+      "134重置_再战连点3": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": [
+          "134重置_等待回图1"
+        ],
+        "post_delay": 0
+      },
+      "134重置_再战连点4": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": [
+          "134重置_等待回图1"
+        ],
+        "post_delay": 0
+      },
+      "134重置_再战连点5": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": [
+          "134重置_等待回图1"
+        ],
+        "post_delay": 0
+      },
+      "134重置_再战连点6": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": [
+          "134重置_等待回图1"
+        ],
+        "post_delay": 0
+      },
+      "134重置_再战连点7": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": [
+          "134重置_等待回图1"
+        ],
+        "post_delay": 0
+      },
+      "134重置_再战连点8": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "next": [
+          "134重置_等待回图1"
+        ],
+        "post_delay": 0
+      },
+      "134重置_点击获得角色": {
+        "duration": 120,
+        "post_delay": 500
+      },
+      "134重置_单击再次作战": {
+        "duration": 120,
+        "post_delay": 250
+      },
+      "134一体_主菜单": {
+        "duration": 120,
+        "post_delay": 1200
+      },
+      "134耗尽处理_检测耗尽": {
+        "recognition": "And",
+        "all_of": [
+          {
+            "recognition": "OCR",
+            "expected": "耗尽",
+            "roi": [
+              300,
+              230,
+              680,
+              150
+            ]
+          },
+          {
+            "recognition": "OCR",
+            "expected": "取消",
+            "roi": [
+              420,
+              450,
+              240,
+              120
+            ]
+          }
+        ],
+        "box_index": 1,
+        "action": "LongPress",
+        "target": true,
+        "duration": 200,
+        "post_delay": 1200,
+        "next": [
+          "134耗尽处理_确认取消",
+          "134耗尽处理_检测耗尽"
+        ]
+      },
+      "134耗尽处理_点击第二队": {
+        "duration": 120,
+        "post_delay": 250
+      },
+      "134耗尽处理_点击撤离": {
+        "duration": 120,
+        "post_delay": 500
+      },
+      "134耗尽处理_点击确认撤离": {
+        "duration": 120,
+        "post_delay": 500
+      },
+      "134耗尽处理_终止检测": {
+        "duration": 120,
+        "post_delay": 1000
+      },
+      "134耗尽处理_确认终止作战": {
+        "duration": 120,
+        "post_delay": 1000
+      },
+      "134倍速适配_点击2队单VV准备撤离": {
+        "duration": 120,
+        "post_delay": 250
+      },
+      "134倍速适配_点击撤离": {
+        "duration": 120,
+        "post_delay": 500
+      },
+      "134倍速适配_点击确认撤离": {
+        "duration": 120,
+        "post_delay": 500
+      },
+      "134耗尽处理_确认取消": {
+        "recognition": "OCR",
+        "expected": "结束回合|执行",
+        "roi": [
+          1080,
+          600,
+          200,
+          120
+        ],
+        "action": "DoNothing",
+        "next": [
+          "134耗尽处理_点击第二队"
+        ]
+      },
+      "自动进入关卡_13-4_滑动到第十三战役": {
+        "post_wait_freezes": 0,
+        "next": [
+          "134入口_右侧确认第十三章",
+          "自动进入关卡_13-4_点击第十三战役_标题",
+          "自动进入关卡_13-4_点击第十三战役_数字",
+          "自动进入关卡_13-4_滑动到第十三战役"
+        ]
+      },
+      "134倍速_计划已打开": {
+        "recognition": "OCR",
+        "roi": [
+          1080,
+          610,
+          200,
+          110
+        ],
+        "expected": "执行",
+        "action": "DoNothing",
+        "next": [
+          "134战斗_巡游者"
+        ]
+      },
+      "134地图初始化_拖到右上角": {
+        "action": "Scroll",
+        "target": [
+          640,
+          360,
+          1,
+          1
+        ],
+        "dy": -120,
+        "repeat": 60,
+        "repeat_delay": 120,
+        "post_delay": 1200,
+        "next": [
+          "134地图初始化_地图回中",
+          "134地图初始化_定位锚点"
+        ]
+      },
+      "134地图初始化_定位锚点": {
+        "recognition": "TemplateMatch",
+        "template": "combat/levelUp/13-4/init.png",
+        "roi": [
+          0,
+          90,
+          1280,
+          530
+        ],
+        "threshold": 0.85,
+        "action": "Swipe",
+        "begin": true,
+        "end": [
+          [
+            528,
+            350,
+            1,
+            1
+          ],
+          [
+            528,
+            529,
+            1,
+            1
+          ]
+        ],
+        "end_hold": [
+          0,
+          400
+        ],
+        "begin_offset": [
+          30,
+          37,
+          -60,
+          -74
+        ],
+        "duration": [
+          600,
+          600
+        ],
+        "post_delay": 1200,
+        "next": [
+          "134地图初始化_地图回中",
+          "134地图初始化_定位锚点"
+        ]
+      },
+      "134一体_地图": {
+        "action": "Scroll",
+        "target": [
+          640,
+          360,
+          1,
+          1
+        ],
+        "dy": -120,
+        "repeat": 60,
+        "repeat_delay": 120,
+        "post_delay": 1200,
+        "next": [
+          "134一体_确认对齐",
+          "134一体_定位锚点",
+          "134一体_对齐"
+        ]
+      },
+      "134一体_定位锚点": {
+        "recognition": "TemplateMatch",
+        "template": "combat/levelUp/13-4/init.png",
+        "roi": [
+          0,
+          90,
+          1280,
+          530
+        ],
+        "threshold": 0.85,
+        "action": "Swipe",
+        "begin": true,
+        "end": [
+          [
+            528,
+            350,
+            1,
+            1
+          ],
+          [
+            528,
+            529,
+            1,
+            1
+          ]
+        ],
+        "end_hold": [
+          0,
+          400
+        ],
+        "begin_offset": [
+          30,
+          37,
+          -60,
+          -74
+        ],
+        "duration": [
+          600,
+          600
+        ],
+        "post_delay": 1200,
+        "next": [
+          "134一体_确认对齐",
+          "134一体_定位锚点"
+        ],
+        "max_hit": 8
+      },
+      "134一体_对齐": {
+        "recognition": "OCR",
+        "expected": "开始作战",
+        "roi": [
+          940,
+          570,
+          340,
+          150
+        ],
+        "action": "Swipe",
+        "begin": [
+          1180,
+          95,
+          1,
+          1
+        ],
+        "end": [
+          208,
+          649,
+          1,
+          1
+        ],
+        "duration": 1000,
+        "post_delay": 1000,
+        "next": [
+          "134一体_确认对齐",
+          "134一体_对齐"
+        ],
+        "max_hit": 6,
+        "timeout": 30000
+      },
+      "134一体_确认对齐": {
+        "recognition": "TemplateMatch",
+        "template": "combat/levelUp/13-4/init.png",
+        "roi": [
+          486,
+          480,
+          85,
+          99
+        ],
+        "threshold": 0.85,
+        "next": [
+          "!134总流程"
+        ]
+      },
+      "134地图初始化_地图回中": {
+        "roi": [
+          486,
+          480,
+          85,
+          99
+        ],
+        "threshold": 0.85
+      },
+      "134一体_入口": {
+        "next": [
+          "134恢复_进入遗留作战",
+          "134一体_主菜单",
+          "134一体_战斗列表",
+          "134一体_地图"
+        ]
+      },
+      "134恢复_进入遗留作战": {
+        "recognition": "And",
+        "all_of": [
+          {
+            "recognition": "OCR",
+            "expected": "不能同时进行多个作战",
+            "roi": [
+              260,
+              230,
+              760,
+              150
+            ]
+          },
+          {
+            "recognition": "OCR",
+            "expected": "确定",
+            "roi": [
+              650,
+              450,
+              200,
+              100
+            ]
+          }
+        ],
+        "box_index": 1,
+        "action": "LongPress",
+        "duration": 150,
+        "post_delay": 1500,
+        "next": [
+          "134恢复_等待遗留作战"
+        ],
+        "max_hit": 2
+      },
+      "134恢复_等待遗留作战": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "timeout": 120000,
+        "next": [
+          "134恢复_战斗结算",
+          "134恢复_作战结算",
+          "134恢复_终止遗留作战",
+          "134一体_战斗列表",
+          "134一体_主菜单"
+        ]
+      },
+      "134恢复_战斗结算": {
+        "recognition": "OCR",
+        "expected": "^战斗结算$",
+        "roi": [
+          0,
+          0,
+          360,
+          110
+        ],
+        "action": "LongPress",
+        "target": [
+          1100,
+          660,
+          1,
+          1
+        ],
+        "duration": 150,
+        "post_delay": 1800,
+        "next": [
+          "134恢复_战斗结算",
+          "134恢复_作战结算",
+          "134恢复_终止遗留作战",
+          "134一体_战斗列表",
+          "134一体_主菜单"
+        ],
+        "max_hit": 5
+      },
+      "134恢复_作战结算": {
+        "recognition": "And",
+        "all_of": [
+          {
+            "recognition": "OCR",
+            "expected": "战斗回合",
+            "roi": [
+              0,
+              200,
+              550,
+              300
+            ]
+          },
+          {
+            "recognition": "OCR",
+            "expected": "歼灭敌人",
+            "roi": [
+              0,
+              200,
+              550,
+              300
+            ]
+          }
+        ],
+        "action": "LongPress",
+        "target": [
+          1100,
+          660,
+          1,
+          1
+        ],
+        "duration": 150,
+        "post_delay": 1800,
+        "next": [
+          "134恢复_战斗结算",
+          "134恢复_作战结算",
+          "134恢复_终止遗留作战",
+          "134一体_战斗列表",
+          "134一体_主菜单"
+        ],
+        "max_hit": 3
+      },
+      "134恢复_终止遗留作战": {
+        "recognition": "OCR",
+        "expected": "^终止作战$",
+        "roi": [
+          180,
+          0,
+          220,
+          110
+        ],
+        "action": "LongPress",
+        "duration": 150,
+        "post_delay": 800,
+        "next": [
+          "134恢复_确认终止"
+        ],
+        "max_hit": 2
+      },
+      "134恢复_确认终止": {
+        "recognition": "TemplateMatch",
+        "template": "restart_init/终止作战2.png",
+        "roi": [
+          620,
+          420,
+          320,
+          160
+        ],
+        "threshold": 0.85,
+        "action": "LongPress",
+        "duration": 150,
+        "post_delay": 1800,
+        "next": [
+          "134一体_战斗列表",
+          "134一体_主菜单"
+        ],
+        "timeout": 30000,
+        "max_hit": 2
+      },
+      "134入口_右侧确认第十三章": {
+        "recognition": "OCR",
+        "roi": [
+          400,
+          105,
+          460,
+          130
+        ],
+        "expected": "第十三战役",
+        "action": "DoNothing",
+        "next": [
+          "自动进入关卡_13-4_选择普通"
+        ]
+      },
+      "自动进入关卡_13-4_开始": {
+        "next": [
+          "134入口_右侧确认第十三章",
+          "自动进入关卡_13-4_点击第十三战役_标题",
+          "自动进入关卡_13-4_点击第十三战役_数字",
+          "自动进入关卡_13-4_滑动到第十三战役"
+        ]
+      },
+      "自动进入关卡_13-4_点击第十三战役_标题": {
+        "next": [
+          "134入口_右侧确认第十三章",
+          "自动进入关卡_13-4_检查第十三战役选中_标题",
+          "自动进入关卡_13-4_点击第十三战役_标题"
+        ]
+      },
+      "自动进入关卡_13-4_点击第十三战役_数字": {
+        "next": [
+          "134入口_右侧确认第十三章",
+          "自动进入关卡_13-4_检查第十三战役选中_数字",
+          "自动进入关卡_13-4_点击第十三战役_数字"
+        ]
+      },
+      "134编队_重试打开角色1": {
+        "recognition": "And",
+        "all_of": [
+          {
+            "recognition": "OCR",
+            "expected": "阵型编成",
+            "roi": [
+              1060,
+              630,
+              220,
+              90
+            ]
+          },
+          {
+            "recognition": "ColorMatch",
+            "roi": [
+              2,
+              180,
+              114,
+              80
+            ],
+            "method": 4,
+            "lower": [
+              180,
+              130,
+              0
+            ],
+            "upper": [
+              255,
+              220,
+              80
+            ],
+            "count": 1500
+          }
+        ],
+        "action": "LongPress",
+        "target": [
+          230,
+          305,
+          1,
+          1
+        ],
+        "duration": 200,
+        "pre_delay": 200,
+        "post_delay": 700,
+        "post_wait_freezes": 0,
+        "timeout": 6000,
+        "next": [
+          "134编队_显示全部",
+          "134编队_重试打开角色2",
+          "134编队_点击队伍编成"
+        ]
+      },
+      "134编队_重试打开角色2": {
+        "recognition": "And",
+        "all_of": [
+          {
+            "recognition": "OCR",
+            "expected": "阵型编成",
+            "roi": [
+              1060,
+              630,
+              220,
+              90
+            ]
+          },
+          {
+            "recognition": "ColorMatch",
+            "roi": [
+              2,
+              180,
+              114,
+              80
+            ],
+            "method": 4,
+            "lower": [
+              180,
+              130,
+              0
+            ],
+            "upper": [
+              255,
+              220,
+              80
+            ],
+            "count": 1500
+          }
+        ],
+        "action": "LongPress",
+        "target": [
+          230,
+          305,
+          1,
+          1
+        ],
+        "duration": 200,
+        "pre_delay": 200,
+        "post_delay": 700,
+        "post_wait_freezes": 0,
+        "timeout": 6000,
+        "next": [
+          "134编队_显示全部",
+          "134编队_重试打开角色3",
+          "134编队_点击队伍编成"
+        ]
+      },
+      "134编队_重试打开角色3": {
+        "recognition": "And",
+        "all_of": [
+          {
+            "recognition": "OCR",
+            "expected": "阵型编成",
+            "roi": [
+              1060,
+              630,
+              220,
+              90
+            ]
+          },
+          {
+            "recognition": "ColorMatch",
+            "roi": [
+              2,
+              180,
+              114,
+              80
+            ],
+            "method": 4,
+            "lower": [
+              180,
+              130,
+              0
+            ],
+            "upper": [
+              255,
+              220,
+              80
+            ],
+            "count": 1500
+          }
+        ],
+        "action": "LongPress",
+        "target": [
+          230,
+          305,
+          1,
+          1
+        ],
+        "duration": 200,
+        "pre_delay": 200,
+        "post_delay": 700,
+        "post_wait_freezes": 0,
+        "timeout": 6000,
+        "next": [
+          "134编队_显示全部",
+          "134编队_点击队伍编成"
+        ]
+      },
+      "134编队_缺少队长": {
+        "recognition": "And",
+        "all_of": [
+          {
+            "recognition": "OCR",
+            "expected": "没有分配队长",
+            "roi": [
+              300,
+              220,
+              700,
+              170
+            ]
+          },
+          {
+            "recognition": "OCR",
+            "expected": "前往编成",
+            "roi": [
+              310,
+              460,
+              300,
+              110
+            ]
+          }
+        ],
+        "action": "StopTask",
+        "next": []
+      },
+      "134重置_关闭角色展示": {
+        "recognition": "And",
+        "all_of": [
+          {
+            "recognition": "OCR",
+            "expected": "GENERAL|RARE|EPOCHAL|SPECIAL|EXTRA|LEGENDARY",
+            "roi": [
+              700,
+              50,
+              550,
+              510
+            ],
+            "sub_name": "134重置_关闭角色展示_条件1"
+          },
+          {
+            "recognition": "OCR",
+            "expected": "枪种",
+            "roi": [
+              0,
+              100,
+              450,
+              150
+            ],
+            "sub_name": "134重置_关闭角色展示_条件2"
+          }
+        ],
+        "action": "LongPress",
+        "target": [
+          1100,
+          660,
+          1,
+          1
+        ],
+        "duration": 120,
+        "post_delay": 700,
+        "next": []
+      },
+      "134重置_关闭战利品": {
+        "recognition": "OCR",
+        "expected": "获得战利品|领取奖励",
+        "roi": [
+          0,
+          150,
+          450,
+          150
+        ],
+        "action": "LongPress",
+        "target": [
+          1100,
+          660,
+          1,
+          1
+        ],
+        "duration": 120,
+        "post_delay": 700,
+        "next": []
+      },
+      "134重置_地图待开始": {
+        "recognition": "OCR",
+        "expected": "开始作战",
+        "roi": [
+          944,
+          571,
+          335,
+          148
+        ],
+        "action": "DoNothing",
+        "next": [
+          "134一体_地图"
+        ]
+      },
+      "134重置_关闭敌方详情": {
+        "recognition": "And",
+        "all_of": [
+          {
+            "recognition": "OCR",
+            "expected": "敌方梯队",
+            "roi": [
+              930,
+              20,
+              270,
+              110
+            ],
+            "sub_name": "134重置_关闭敌方详情_条件1"
+          },
+          {
+            "recognition": "OCR",
+            "expected": "添加标靶",
+            "roi": [
+              1100,
+              630,
+              180,
+              90
+            ],
+            "sub_name": "134重置_关闭敌方详情_条件2"
+          }
+        ],
+        "action": "LongPress",
+        "target": [
+          40,
+          100,
+          1,
+          1
+        ],
+        "duration": 120,
+        "post_delay": 500,
+        "next": []
+      },
+      "134重置_再次作战": {
+        "recognition": "OCR",
+        "expected": "再次作战",
+        "roi": [
+          277,
+          572,
+          188,
+          73
+        ],
+        "action": "LongPress",
+        "target": true,
+        "duration": 120,
+        "post_delay": 700,
+        "timeout": 15000,
+        "next": [
+          "134重置_等待回图1"
+        ]
+      },
+      "134重置_等待回图1": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "timeout": 90000,
+        "next": [
+          "134重置_地图待开始",
+          "[JumpBack]134重置_关闭敌方详情",
+          "134进入_普通作战",
+          "134进入_点击134",
+          "134进入_点击作战任务",
+          "[JumpBack]134重置_关闭角色展示",
+          "[JumpBack]134重置_关闭战利品",
+          "[JumpBack]public拆人形_人形回收",
+          "[JumpBack]public_返回战斗界面",
+          "134重置_确认按钮重试1"
+        ]
+      },
+      "134重置_确认按钮重试1": {
+        "recognition": "OCR",
+        "expected": "再次作战",
+        "roi": [
+          277,
+          572,
+          188,
+          73
+        ],
+        "action": "LongPress",
+        "target": true,
+        "duration": 120,
+        "post_delay": 700,
+        "timeout": 15000,
+        "next": [
+          "134重置_等待回图2"
+        ]
+      },
+      "134重置_等待回图2": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "timeout": 90000,
+        "next": [
+          "134重置_地图待开始",
+          "[JumpBack]134重置_关闭敌方详情",
+          "134进入_普通作战",
+          "134进入_点击134",
+          "134进入_点击作战任务",
+          "[JumpBack]134重置_关闭角色展示",
+          "[JumpBack]134重置_关闭战利品",
+          "[JumpBack]public拆人形_人形回收",
+          "[JumpBack]public_返回战斗界面",
+          "134重置_确认按钮重试2"
+        ]
+      },
+      "134重置_确认按钮重试2": {
+        "recognition": "OCR",
+        "expected": "再次作战",
+        "roi": [
+          277,
+          572,
+          188,
+          73
+        ],
+        "action": "LongPress",
+        "target": true,
+        "duration": 120,
+        "post_delay": 700,
+        "timeout": 15000,
+        "next": [
+          "134重置_等待回图3"
+        ]
+      },
+      "134重置_等待回图3": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "timeout": 90000,
+        "next": [
+          "134重置_地图待开始",
+          "[JumpBack]134重置_关闭敌方详情",
+          "134进入_普通作战",
+          "134进入_点击134",
+          "134进入_点击作战任务",
+          "[JumpBack]134重置_关闭角色展示",
+          "[JumpBack]134重置_关闭战利品",
+          "[JumpBack]public拆人形_人形回收",
+          "[JumpBack]public_返回战斗界面",
+          "134重置_确认按钮重试3"
+        ]
+      },
+      "134重置_确认按钮重试3": {
+        "recognition": "OCR",
+        "expected": "再次作战",
+        "roi": [
+          277,
+          572,
+          188,
+          73
+        ],
+        "action": "LongPress",
+        "target": true,
+        "duration": 120,
+        "post_delay": 700,
+        "timeout": 15000,
+        "next": [
+          "134重置_等待回图4"
+        ]
+      },
+      "134重置_等待回图4": {
+        "recognition": "DirectHit",
+        "action": "DoNothing",
+        "timeout": 90000,
+        "next": [
+          "134重置_地图待开始",
+          "[JumpBack]134重置_关闭敌方详情",
+          "134进入_普通作战",
+          "134进入_点击134",
+          "134进入_点击作战任务",
+          "[JumpBack]134重置_关闭角色展示",
+          "[JumpBack]134重置_关闭战利品",
+          "[JumpBack]public拆人形_人形回收",
+          "[JumpBack]public_返回战斗界面"
+        ]
+      }
+    }
+  },
+  "重启后登录游戏至主界面": {
+    "entry": "!重启后登录游戏至主界面",
+    "overrides": {
+      "重启初始化_确认全体出征": {
+        "next": []
+      },
+      "重启初始化_全体出征判定": {
+        "next": [
+          "重启初始化_全体出征",
+          "重启初始化_结束"
+        ]
+      }
+    }
+  },
+  "2.基地 - 宿舍任务": {
+    "entry": "宿舍_安全每日入口",
+    "overrides": {}
+  },
+  "2.基地 - 兵棋挂机": {
+    "entry": "=兵棋总流程",
+    "overrides": {}
+  },
+  "特殊订单设置": {
+    "entry": "特殊订单_配置",
+    "overrides": {
+      "特殊订单_配置": {
+        "attach": {
+          "first": "夜战装备",
+          "second": "状态弹",
+          "first_count": "10"
+        }
+      }
+    }
+  }
+}

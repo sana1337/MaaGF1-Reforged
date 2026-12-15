@@ -1,0 +1,52 @@
+{
+  "134一体_入口": {
+    "next": [
+      "134一体_主菜单",
+      "134一体_战斗列表",
+      "134一体_地图"
+    ]
+  },
+  "134一体_主菜单": {
+    "recognition": "TemplateMatch",
+    "template": "Routine/battle.png",
+    "roi": [
+      890,
+      380,
+      145,
+      100
+    ],
+    "threshold": 0.91,
+    "action": "LongPress",
+    "duration": 90,
+    "post_delay": 1200,
+    "next": [
+      "自动进入关卡_通用_进入战役"
+    ]
+  },
+  "134一体_战斗列表": {
+    "recognition": "OCR",
+    "expected": "^战斗$",
+    "roi": [
+      280,
+      4,
+      161,
+      88
+    ],
+    "next": [
+      "自动进入关卡_通用_进入战役"
+    ]
+  },
+  "134一体_地图": {
+    "recognition": "OCR",
+    "expected": "开始作战",
+    "roi": [
+      944,
+      571,
+      335,
+      148
+    ],
+    "next": [
+      "!134总流程"
+    ]
+  }
+}

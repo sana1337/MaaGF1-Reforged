@@ -1,0 +1,357 @@
+{
+  "5-4e_普通作战": {
+    "target": [
+      1000,
+      596,
+      1,
+      1
+    ],
+    "duration": 150,
+    "next": [
+      "周常5-4E_地图缩小"
+    ]
+  },
+  "周常5-4E_地图缩小": {
+    "recognition": "OCR",
+    "expected": "开始作战",
+    "roi": [
+      940,
+      570,
+      340,
+      150
+    ],
+    "action": "Scroll",
+    "target": [
+      640,
+      360,
+      1,
+      1
+    ],
+    "dy": -120,
+    "repeat": 60,
+    "repeat_delay": 120,
+    "post_delay": 1200,
+    "next": [
+      "周常5-4E_地图就绪",
+      "周常5-4E_地图对齐"
+    ]
+  },
+  "周常5-4E_地图就绪": {
+    "recognition": "TemplateMatch",
+    "template": "Routine/weekly-question.png",
+    "roi": [
+      638,
+      417,
+      50,
+      50
+    ],
+    "threshold": 0.8,
+    "next": [
+      "5-4e_部署打捞队"
+    ]
+  },
+  "周常5-4E_地图对齐": {
+    "recognition": "TemplateMatch",
+    "template": "Routine/weekly-question.png",
+    "roi": [
+      600,
+      150,
+      140,
+      430
+    ],
+    "threshold": 0.8,
+    "action": "Swipe",
+    "begin": true,
+    "end": [
+      663,
+      442,
+      1,
+      1
+    ],
+    "duration": 1200,
+    "post_delay": 1300,
+    "next": [
+      "周常5-4E_地图就绪",
+      "周常5-4E_地图对齐"
+    ],
+    "max_hit": 8
+  },
+  "5-4e_部署打捞队": {
+    "post_delay": 800,
+    "next": [
+      "周常5-4E_选择第四队"
+    ]
+  },
+  "周常5-4E_选择第四队": {
+    "recognition": "OCR",
+    "expected": "^(?:第)?0?4(?:梯队)?$|^梯队\\s*0?4$",
+    "roi": [
+      0,
+      80,
+      400,
+      630
+    ],
+    "action": "LongPress",
+    "duration": 90,
+    "timeout": 15000,
+    "post_delay": 700,
+    "next": [
+      "5-4e_打捞队部署确定"
+    ]
+  },
+  "5-4e_打捞队部署确定": {
+    "expected": [
+      "确定"
+    ],
+    "target": [
+      1165,
+      640,
+      1,
+      1
+    ]
+  },
+  "5-4e_部署狗粮队": {
+    "post_delay": 800,
+    "next": [
+      "周常5-4E_选择第一队"
+    ]
+  },
+  "周常5-4E_选择第一队": {
+    "recognition": "OCR",
+    "expected": "^(?:第)?0?1(?:梯队)?$|^梯队\\s*0?1$",
+    "roi": [
+      0,
+      80,
+      400,
+      630
+    ],
+    "action": "LongPress",
+    "duration": 120,
+    "timeout": 15000,
+    "post_delay": 700,
+    "next": [
+      "5-4e_部署狗粮队确定"
+    ]
+  },
+  "5-4e_部署狗粮队确定": {
+    "expected": [
+      "确定"
+    ],
+    "target": [
+      1165,
+      640,
+      1,
+      1
+    ]
+  },
+  "5-4e点击计划模式": {
+    "next": [
+      "周常5-4E_计划选主队"
+    ]
+  },
+  "周常5-4E_计划选主队": {
+    "recognition": "OCR",
+    "expected": "执行",
+    "roi": [
+      1100,
+      620,
+      140,
+      80
+    ],
+    "action": "LongPress",
+    "duration": 90,
+    "target": [
+      800,
+      142,
+      1,
+      1
+    ],
+    "post_delay": 500,
+    "next": [
+      "5-4e点击boss"
+    ]
+  },
+  "5-4e点击boss": {
+    "duration": 200,
+    "target": [248,153,1,1],
+    "post_delay": 850,
+    "next": [
+      "5-4e点击下一回合",
+      "周常5-4E_重选首领"
+    ]
+  },
+  "周常5-4E_重选首领": {
+    "recognition": "And",
+    "all_of": [
+      {"recognition":"OCR","roi":[0,560,220,115],"expected":"计划模式"},
+      {"recognition":"OCR","roi":[1080,610,200,110],"expected":"执行计划"},
+      {"recognition":"OCR","roi":[980,650,115,65],"expected":"^4$"}
+    ],
+    "action": "LongPress",
+    "duration": 200,
+    "target": [248,153,1,1],
+    "max_hit": 4,
+    "post_delay": 1000,
+    "next": [
+      "5-4e点击下一回合",
+      "周常5-4E_重选首领"
+    ]
+  },
+  "5-4e点击下一回合": {
+    "roi": [
+      1080,
+      510,
+      200,
+      100
+    ],
+    "expected": "下一回合",
+    "target": [
+      1180,
+      550,
+      1,
+      1
+    ],
+    "duration": 150,
+    "post_delay": 600,
+    "next": [
+      "周常5-4E_执行计划"
+    ]
+  },
+  "周常5-4E_执行计划": {
+    "recognition": "OCR",
+    "expected": "执行",
+    "roi": [
+      1080,
+      610,
+      180,
+      100
+    ],
+    "action": "LongPress",
+    "duration": 90,
+    "post_delay": 1500,
+    "next": [
+      "5-4e计划加速"
+    ]
+  },
+  "5-4e计划加速": {
+    "timeout": 600000,
+    "next": [
+      "周常5-4E_首战再战",
+      "周常5-4E_第二次结算",
+      "[JumpBack]周常5-4E_继续计划",
+      "[JumpBack]周常5-4E_结束回合",
+      "[JumpBack]周常5-4E_新角色",
+      "[JumpBack]public_加速结算进入",
+      "[JumpBack]5-4e计划加速wait"
+    ]
+  },
+  "周常5-4E_继续计划": {
+    "recognition":"And",
+    "all_of":[
+      {"recognition":"OCR","roi":[415,235,450,140],"expected":"是否中断计划"},
+      {"recognition":"OCR","roi":[420,430,215,130],"expected":"取消"}
+    ],
+    "action":"LongPress",
+    "target":[525,494,1,1],
+    "duration":160,
+    "post_delay":800,
+    "next":[]
+  },
+  "周常5-4E_结束回合": {
+    "recognition": "And",
+    "all_of": [
+      {
+        "recognition": "OCR",
+        "roi": [
+          1100,
+          630,
+          180,
+          80
+        ],
+        "expected": "结束回合"
+      },
+      {
+        "recognition": "OCR",
+        "roi": [
+          980,
+          650,
+          115,
+          65
+        ],
+        "expected": "^0+$",
+        "only_rec": true
+      }
+    ],
+    "action": "LongPress",
+    "target": [
+      1180,
+      670,
+      1,
+      1
+    ],
+    "duration": 150,
+    "post_delay": 5000,
+    "next": []
+  },
+  "周常5-4E_首战再战": {
+    "max_hit": 1,
+    "duration": 150,
+    "target": [
+      400,
+      630,
+      1,
+      1
+    ],
+    "next": [
+      "5-4菜单",
+      "5-4e开始作战",
+      "周常5-4E_继续再战",
+      "[JumpBack]周常5-4E_新角色"
+    ]
+  },
+  "周常5-4E_继续再战": {
+    "recognition": "OCR",
+    "expected": "再次作战",
+    "roi": [
+      277,
+      572,
+      220,
+      100
+    ],
+    "action": "LongPress",
+    "duration": 150,
+    "target": [
+      400,
+      630,
+      1,
+      1
+    ],
+    "post_delay": 1200,
+    "next": [
+      "5-4菜单",
+      "5-4e开始作战",
+      "周常5-4E_继续再战",
+      "[JumpBack]周常5-4E_新角色"
+    ]
+  },
+  "周常5-4E_新角色": {
+    "recognition": "OCR",
+    "expected": "GENERAL|RARE|SPECIAL|EXTRA",
+    "roi": [
+      750,
+      0,
+      530,
+      250
+    ],
+    "action": "LongPress",
+    "duration": 150,
+    "target": [
+      400,
+      623,
+      1,
+      1
+    ],
+    "post_delay": 1000,
+    "next": []
+  }
+}

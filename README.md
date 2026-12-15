@@ -1,52 +1,28 @@
-[![English](https://img.shields.io/badge/English-README-blue)](docs/README.en.md) [![Docs_Repo](https://img.shields.io/badge/文档仓库-8CA1AF?logo=readthedocs&logoColor=fff)](https://github.com/MaaGF1/docs) [![Docs_Onlie](https://img.shields.io/badge/在线手册-FFAA00?logo=readthedocs&logoColor=fff)](https://maagf1.github.io/docs/) [![Wiki](https://img.shields.io/badge/Wiki-018EF5?logo=readme&logoColor=fff)](https://github.com/MaaGF1/MaaGF1/wiki)
+# MaaGF1-Reforged · 少女前线独立值守
 
-<p align="center">
-  <img src="docs/pic/logo.png" width="200" height="200" alt="LOGO">
-</p>
-<h1 align="center">MaaGF1 - 少女前线自动化助手</h1>
+这是 [sana1337](https://github.com/sana1337) 基于 [MaaGF1/MaaGF1](https://github.com/MaaGF1/MaaGF1) 开发的 Windows 国服 PC 端独立值守版本，由本分支自行维护。感谢 MaaGF1 作者和贡献者。本分支与游戏官方无关，问题请在本分支反馈。
 
-MaaGF1 是基于 [MaaFramework](https://github.com/MaaXYZ/MaaFramework) 的、适用于游戏《少女前线》的自动化工具。
+**[独立版安装与操作](independent/README.md) · [开发记录与已知问题](independent/CHANGES.md) · [来源与授权](independent/NOTICE.md) · [上游原版说明](README.upstream.md)**
 
-## 一、免责声明
+> 使用前请阅读[上游免责声明与许可协议](docs/disclaimer.md)。第三方自动化及变速可能违反游戏规则，存在账号封禁、资源消耗与不可逆回收风险。请先核对配置，尤其是周常采购、特殊订单、收归池和刷图时的满仓处理。首次使用建议先运行离线检查。
 
-- [免责声明与许可协议](docs/disclaimer.md)
+## 从哪个版本开发
 
-## 二、如何使用
+开发起点是 **MAA 整合包 2026.10.11**。包内 `MaaGF1/interface.json` 指向原作者仓库，标注 **v2.0.2**。整合包包含额外的倍速管线和 OCR 更新，不能将它等同于未经修改的 [v2.0.2 标签](https://github.com/MaaGF1/MaaGF1/tree/v2.0.2)。最初的整合包没有保留可核实的 Git 提交号。
 
-### 2.1 快速上手
+本次公开源码以 [上游 v2.1.0 · e7dc792](https://github.com/MaaGF1/MaaGF1/commit/e7dc792b28cb38c961ecb99afbbeebbc98328565) 为 Git 基线。该版本已收录与整合包相符的 29 个任务名及 PP-OCRv6 small 模型。保留上游提交历史、原有资源和工具，独立版放在 [independent/](independent/) 内，准备脚本在本地组合上游资源和本分支修改。
 
-1. [下载并运行](https://github.com/MaaGF1/MaaGF1/wiki/Tutorial-Begin-V2)
-2. [文档仓库](https://github.com/MaaGF1/docs)
-3. [在线手册](https://maagf1.github.io/docs/) 
+## 主要修改
 
-### 2.2 国际化
+| 模块 | 独立版行为 |
+| --- | --- |
+| 任务调度 | 灰域探查、13-4、Advanced 0 元购各有独立入口。固定运行所选任务，在可切换的位置插入维护，结束后继续。13-4 从主菜单进入并循环。 |
+| 后勤 | 从主菜单侧栏核实 11–14 队，按归队时间处理。默认优先续派，资源低于阈值时参考 56 项小时收益调整归队梯队。 |
+| 日常与周常 | 云图回廊、按星期选择三倍融合演习、前进营地、定池自然脉冲、好友点赞、按额度处理兵棋、周常核对、5-4E、采购及特殊订单。 |
+| 控制与状态 | 游戏用户控制窗可切换倍速、暂停、继续、停止、执行单次任务和暂停后换主任务。可另设主用户查看状态。暂停后连续空闲五分钟尝试恢复原长任务。 |
+| 可靠性 | 识别残留战局、检查进度与输入循环、句柄维护、独立执行器看护、诊断留存与轮转。用户停止、手动单次和部分需人工确认的错误排除在自动重跑之外。 |
+| 部署 | 通过 Python 调用 MaaFramework，独立版无需启动原 MAA 图形面板。支持同一 Windows 用户或分开的游戏与状态会话。外部网页控制服务未随本仓库发布。 |
 
-1. [国服](https://store.steampowered.com/app/3347970/_/)，及对应的Epic版本
-2. [美服](https://store.steampowered.com/app/3887700/_/)，部分功能适用
+## 授权与再分发
 
-## 三、其他工具
-
-1. [MaaGF1主页](https://github.com/MaaGF1)
-2. [少女前线地图](https://github.com/MaaGF1/maps)
-	- [zh-CN](https://maagf1.github.io/maps/)
-	- [en-US](https://randomqwerty.github.io/gflmaps/)
-3. [MaaFramework Watchdog](https://github.com/MaaGF1/logdog)
-
-## 四、反馈与贡献
-
-- [提交 Issue](https://github.com/MaaGF1/MaaGF1/issues)
-- QQ交流群：`720731834`
-
-## 五、致谢
-
-### 5.1 开源项目
-
-1. [MaaFramework](https://github.com/MaaXYZ/MaaFramework)
-2. [MFAAvalonia](https://github.com/MaaXYZ/MFAAvalonia)
-3. [FMddl-MAAutoGirlsFrontLine](https://github.com/Fufu-OuO/FMddl-MAAutoGirlsFrontLine)
-
-### 5.2 贡献者墙
-
-感谢所有参与开发、测试的贡献者和用户。
-
-[![Contributors](https://contrib.rocks/image?repo=MaaGF1/MaaGF1&show_noncode=true)](https://github.com/MaaGF1/MaaGF1/graphs/contributors)
+保留上游 **Copyright (c) 2025 MaaGF1** 和完整 [MIT License](LICENSE)。本分支新增的自有代码也按 MIT 发布。复制或再分发时请随副本或实质性部分保留版权声明、许可全文和免责条款。第三方库、模型和游戏相关素材的权利归各自权利人，详见 [NOTICE](independent/NOTICE.md)。

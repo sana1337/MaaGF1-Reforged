@@ -1,0 +1,22 @@
+{
+  "!Dormitory_Entry": {
+    "enabled": true,
+    "next": [
+      "宿舍_安全每日入口"
+    ]
+  },
+  "宿舍_安全每日入口": {
+    "recognition": "DirectHit",
+    "action": "Custom",
+    "custom_action": "autopilot_dormitory",
+    "next": [],
+    "timeout": 4200000
+  },
+  "周常_安全两次入口": {
+    "recognition": "DirectHit",
+    "action": "Custom",
+    "custom_action": "autopilot_weekly_battles",
+    "next": [],
+    "timeout": 2400000
+  }
+}

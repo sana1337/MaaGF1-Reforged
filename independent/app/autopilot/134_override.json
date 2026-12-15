@@ -1,0 +1,499 @@
+{
+  "134地图初始化_长按修正": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134部署_点击2队new": {
+    "duration": 120,
+    "post_delay": 800
+  },
+  "134部署_点击部署界面2队new": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134战斗_开始作战": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134战斗_点击2队单vv准备补给": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134战斗_开始作战假点击": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134战斗_点击补给": {
+    "duration": 120,
+    "post_delay": 500
+  },
+  "134战斗_点击1队图标": {
+    "duration": 120,
+    "post_delay": 1000
+  },
+  "134战斗_点击1队取消": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134战斗_点击计划模式": {
+    "recognition": "OCR",
+    "roi": [
+      0,
+      560,
+      185,
+      140
+    ],
+    "expected": "计划模式",
+    "action": "LongPress",
+    "target": true,
+    "duration": 200,
+    "post_delay": 1200,
+    "next": [
+      "134倍速_计划已打开",
+      "134战斗_点击计划模式"
+    ]
+  },
+  "134战斗_巡游者": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134战斗_胡蜂": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134战斗_钢狮": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134战斗_下一回合": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134战斗_终点": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134战斗_执行计划": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134编队_点击队伍编成": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134编队_选择2队": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134编队_选择2队打手": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134编队_显示全部": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134编队_选择收藏角色": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134编队_收藏未勾选": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134编队_选择收藏角色确认": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134编队_点击队伍中的打手": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134编队_点击1队打手": {
+    "duration": 120,
+    "post_delay": 500
+  },
+  "134编队_确定": {
+    "duration": 120,
+    "post_delay": 400
+  },
+  "134编队_返回地图": {
+    "duration": 120,
+    "post_delay": 1500
+  },
+  "134进入_点击134": {
+    "duration": 120,
+    "post_delay": 1000
+  },
+  "134进入_普通作战": {
+    "target": [
+      1000,
+      596,
+      1,
+      1
+    ]
+  },
+  "134进入_点击作战任务": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134部署_部署1队": {
+    "duration": 120,
+    "post_delay": 1500
+  },
+  "134部署_部署1队确定": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134部署_部署2队": {
+    "duration": 120,
+    "post_delay": 1500
+  },
+  "134部署_部署2队_点击2队": {
+    "duration": 120,
+    "post_delay": 1500
+  },
+  "134部署_部署2队确定": {
+    "duration": 120,
+    "post_delay": 1000
+  },
+  "134部署_弹药检查": {
+    "duration": 120,
+    "post_delay": 1500
+  },
+  "134部署_无弹药不编成": {
+    "duration": 120,
+    "post_delay": 500
+  },
+  "134重置_再战连点1": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134重置_再战连点2": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134重置_再战连点3": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134重置_再战连点4": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134重置_再战连点5": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134重置_再战连点6": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134重置_再战连点7": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134重置_再战连点8": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134重置_再战连点9": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134重置_点击获得角色": {
+    "duration": 120,
+    "post_delay": 500
+  },
+  "134重置_单击再次作战": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134一体_主菜单": {
+    "duration": 120,
+    "post_delay": 1200
+  },
+  "134倍速适配_新角色图标": {
+    "duration": 120,
+    "post_delay": 500
+  },
+  "134耗尽处理_检测耗尽": {
+    "recognition": "And",
+    "all_of": [
+      {
+        "recognition": "OCR",
+        "expected": "耗尽",
+        "roi": [
+          300,
+          230,
+          680,
+          150
+        ]
+      },
+      {
+        "recognition": "OCR",
+        "expected": "取消",
+        "roi": [
+          420,
+          450,
+          240,
+          120
+        ]
+      }
+    ],
+    "box_index": 1,
+    "action": "LongPress",
+    "target": true,
+    "duration": 200,
+    "post_delay": 1200,
+    "next": [
+      "134耗尽处理_确认取消",
+      "134耗尽处理_检测耗尽"
+    ]
+  },
+  "134耗尽处理_点击第二队": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134耗尽处理_点击撤离": {
+    "duration": 120,
+    "post_delay": 500
+  },
+  "134耗尽处理_点击确认撤离": {
+    "duration": 120,
+    "post_delay": 500
+  },
+  "134耗尽处理_终止检测": {
+    "duration": 120,
+    "post_delay": 1000
+  },
+  "134耗尽处理_确认终止作战": {
+    "duration": 120,
+    "post_delay": 1000
+  },
+  "134倍速适配_点击2队单VV准备撤离": {
+    "duration": 120,
+    "post_delay": 250
+  },
+  "134倍速适配_点击撤离": {
+    "duration": 120,
+    "post_delay": 500
+  },
+  "134倍速适配_点击确认撤离": {
+    "duration": 120,
+    "post_delay": 500
+  },
+  "134耗尽处理_确认取消": {
+    "recognition": "OCR",
+    "expected": "结束回合|执行",
+    "roi": [
+      1080,
+      600,
+      200,
+      120
+    ],
+    "action": "DoNothing",
+    "next": [
+      "134耗尽处理_点击第二队"
+    ]
+  },
+  "自动进入关卡_13-4_滑动到第十三战役": {
+    "post_wait_freezes": 0
+  },
+  "134倍速_计划已打开": {
+    "recognition": "OCR",
+    "roi": [
+      1080,
+      610,
+      200,
+      110
+    ],
+    "expected": "执行",
+    "action": "DoNothing",
+    "next": [
+      "134战斗_巡游者"
+    ]
+  },
+  "134地图初始化_拖到右上角": {
+    "action": "Scroll",
+    "target": [
+      640,
+      360,
+      1,
+      1
+    ],
+    "dy": -120,
+    "repeat": 60,
+    "repeat_delay": 120,
+    "post_delay": 1200,
+    "next": [
+      "134地图初始化_地图回中",
+      "134地图初始化_定位锚点"
+    ]
+  },
+  "134地图初始化_定位锚点": {
+    "recognition": "TemplateMatch",
+    "template": "combat/levelUp/13-4/init.png",
+    "roi": [
+      0,
+      90,
+      1280,
+      530
+    ],
+    "threshold": 0.85,
+    "action": "Swipe",
+    "begin": true,
+    "end": [
+      [
+        528,
+        350,
+        1,
+        1
+      ],
+      [
+        528,
+        529,
+        1,
+        1
+      ]
+    ],
+    "end_hold": [
+      0,
+      400
+    ],
+    "begin_offset": [
+      30,
+      37,
+      -60,
+      -74
+    ],
+    "duration": [
+      600,
+      600
+    ],
+    "post_delay": 1200,
+    "next": [
+      "134地图初始化_地图回中",
+      "134地图初始化_定位锚点"
+    ]
+  },
+  "134一体_地图": {
+    "action": "Scroll",
+    "target": [
+      640,
+      360,
+      1,
+      1
+    ],
+    "dy": -120,
+    "repeat": 60,
+    "repeat_delay": 120,
+    "post_delay": 1200,
+    "next": [
+      "134一体_确认对齐",
+      "134一体_定位锚点",
+      "134一体_对齐"
+    ]
+  },
+  "134一体_定位锚点": {
+    "recognition": "TemplateMatch",
+    "template": "combat/levelUp/13-4/init.png",
+    "roi": [
+      0,
+      90,
+      1280,
+      530
+    ],
+    "threshold": 0.85,
+    "action": "Swipe",
+    "begin": true,
+    "end": [
+      [
+        528,
+        350,
+        1,
+        1
+      ],
+      [
+        528,
+        529,
+        1,
+        1
+      ]
+    ],
+    "end_hold": [
+      0,
+      400
+    ],
+    "begin_offset": [
+      30,
+      37,
+      -60,
+      -74
+    ],
+    "duration": [
+      600,
+      600
+    ],
+    "post_delay": 1200,
+    "next": [
+      "134一体_确认对齐",
+      "134一体_定位锚点"
+    ],
+    "max_hit": 8
+  },
+  "134一体_对齐": {
+    "recognition": "OCR",
+    "expected": "开始作战",
+    "roi": [
+      940,
+      570,
+      340,
+      150
+    ],
+    "action": "Swipe",
+    "begin": [
+      1180,
+      95,
+      1,
+      1
+    ],
+    "end": [
+      208,
+      649,
+      1,
+      1
+    ],
+    "duration": 1000,
+    "post_delay": 1000,
+    "next": [
+      "134一体_确认对齐",
+      "134一体_对齐"
+    ],
+    "max_hit": 6,
+    "timeout": 30000
+  },
+  "134一体_确认对齐": {
+    "recognition": "TemplateMatch",
+    "template": "combat/levelUp/13-4/init.png",
+    "roi": [
+      486,
+      480,
+      85,
+      99
+    ],
+    "threshold": 0.85,
+    "next": [
+      "!134总流程"
+    ]
+  },
+  "134地图初始化_地图回中": {
+    "roi": [
+      486,
+      480,
+      85,
+      99
+    ],
+    "threshold": 0.85
+  }
+}
