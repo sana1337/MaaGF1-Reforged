@@ -3,7 +3,7 @@ import os
 import threading
 import time
 from .core import load_json,atomic_json
-from .selection import LONG_TASKS,SHORT_TASKS,MENU_TASKS
+from .selection import LONG_TASKS,SHORT_TASKS,MENU_TASKS,DEV_COMMANDS
 
 def build(root):
     import tkinter as tk
@@ -19,7 +19,7 @@ def build(root):
     style.configure('TButton',padding=(12,8))
     body=ttk.Frame(window,padding=24);body.pack(fill='both',expand=True)
     ttk.Label(body,text='单次任务',style='Title.TLabel').pack(anchor='w')
-    ttk.Label(body,text='打开本窗口不会启动游戏。游戏与脚本固定在 GFL 用户运行。',style='Sub.TLabel').pack(anchor='w',pady=(8,18))
+    ttk.Label(body,text='打开本窗口不会启动游戏。',style='Sub.TLabel').pack(anchor='w',pady=(8,18))
     status=tk.StringVar(value='尚未启动')
     buttons=[]
     def submit(job):
@@ -36,7 +36,7 @@ def build(root):
             if 'error' in result:
                 status.set('启动未完成：'+result['error'])
                 messagebox.showerror('启动未完成',result['error'],parent=window)
-            else:status.set('已提交，等待 GFL 执行；本窗口可以关闭')
+            else:status.set('已提交，等待游戏用户执行；本窗口可以关闭')
         poll()
     once=ttk.LabelFrame(body,text='选择要执行的任务',padding=16);once.pack(fill='x',pady=18)
     chosen=tk.StringVar(value=next(iter(MENU_TASKS.values())))
@@ -48,7 +48,7 @@ def build(root):
     tools=ttk.Frame(body);tools.pack(fill='x',pady=(20,12))
     ttk.Button(tools,text='特殊订单设置',command=lambda:order_window(window,root)).pack(side='left')
     ttk.Button(tools,text='打开状态窗口',command=lambda:open_dashboard(window,root)).pack(side='left',padx=10)
-    ttk.Button(tools,text='日志与故障现场',command=lambda:os.startfile(root/'state')).pack(side='left')
+    if DEV_COMMANDS:ttk.Button(tools,text='日志与故障现场',command=lambda:os.startfile(root/'state')).pack(side='left')
     controls=ttk.Frame(body);controls.pack(fill='x',pady=(0,12))
     def stop(immediate=False):
         request_stop(root,immediate);status.set('已请求立即停止' if immediate else '已请求在安全切换点暂停')
@@ -105,6 +105,6 @@ def open_dashboard(parent,root):
     from .launcher import current_user
     launch(root)
     if current_user()!=primary(root):
-        messagebox.showinfo('状态窗口','状态窗口仅显示在 Administrator 用户；请在主用户打开“3-查看状态.cmd”。',parent=parent)
+        messagebox.showinfo('状态窗口','请在配置的主用户中打开“3-查看状态.cmd”。',parent=parent)
 
 def show(root):build(root).mainloop()

@@ -12,7 +12,7 @@
 | 来源 | 本分支的使用方式 |
 | --- | --- |
 | [MaaFramework](https://github.com/MaaXYZ/MaaFramework) 及 [MaaAgentBinary](https://github.com/MaaXYZ/MaaAgentBinary) | 通过 requirements 安装。遵守其开源许可及免责声明。 |
-| [MaaCommonAssets](https://github.com/MaaXYZ/MaaCommonAssets) 和 [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) | 沿用上游资源目录，参阅 [OCR 模型说明](../assets/resource/model/ocr/README.md)。没有在独立目录另打包模型。 |
+| [MaaCommonAssets](https://github.com/MaaXYZ/MaaCommonAssets) 和 [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) | 沿用上游资源目录，参阅 [OCR 模型说明](../assets/resource/model/ocr/README.md)。发行包保留部署所需的一套模型及 [MaaCommonAssets 许可](licenses/MaaCommonAssets.txt) 和 [PaddleOCR 许可](licenses/PaddleOCR.txt)。 |
 | [Python](https://www.python.org/)、[NumPy](https://numpy.org/)、[psutil](https://github.com/giampaolo/psutil)、[pywin32](https://github.com/mhammond/pywin32)、[StrEnum](https://pypi.org/project/StrEnum/)、[xspeedhack](https://pypi.org/project/xspeedhack/) | 用户在本机安装。未在新增目录中分发解释器、第三方 wheel 或动态库。 |
 | 《少女前线》 | 用于界面定位的局部模板，游戏名称、商标和美术素材归原权利人所有。项目不代表游戏开发商、运营商或 MaaGF1 上游团队。 |
 

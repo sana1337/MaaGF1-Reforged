@@ -7,7 +7,7 @@ import time
 import traceback
 from pathlib import Path
 from autopilot.core import load_json,atomic_json
-from autopilot.selection import LONG_TASKS,SHORT_TASKS,validate_job
+from autopilot.selection import LONG_TASKS,SHORT_TASKS,validate_job,DEV_COMMANDS
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -19,37 +19,6 @@ def login_stage(root, request, stage):
     job=load_json(root/'state/job.json',{})
     if job.get('id')==request['id'] and job.get('status')=='running':
         atomic_json(root/'state/job.json',{**job,'stage':stage,'at':time.time()})
-
-
-def wait_for_login(root, job_id):
-    start=time.monotonic()
-    previous=None
-    last_print=-10
-    while True:
-        elapsed=int(time.monotonic()-start)
-        job=load_json(root/'state/job.json',{})
-        if job.get('id')==job_id:
-            status=job.get('status')
-            if status=='completed':
-                print('登录验证成功，已到达主菜单。脚本已退出。',flush=True)
-                return 0
-            if status=='failed':
-                print('登录验证停止：'+(job.get('reason') or '请查看运行日志'),flush=True)
-                return 1
-            stage=job.get('stage') or 'GFL 已接收，正在初始化'
-        else:
-            stage='等待 GFL 接收启动请求'
-            if elapsed>=180 or previous not in (None,stage):
-                print('本次请求未被接收或已被替换，请查看运行状态。',flush=True)
-                return 1
-        if stage!=previous or elapsed-last_print>=10:
-            print(f'[{elapsed} 秒] {stage}',flush=True)
-            previous=stage
-            last_print=elapsed
-        if elapsed>=600:
-            print('等待验证结果超时，请查看运行状态，勿重复启动。',flush=True)
-            return 1
-        time.sleep(.5)
 
 
 def run_job(root,request):
@@ -161,13 +130,15 @@ def worker(root):
 
 def main(argv=None):
     p=argparse.ArgumentParser(description='少女前线独立值守')
-    p.add_argument('command',choices=['select',*('start-'+key for key in LONG_TASKS),'worker','worker-watch','pause','stop','overlay','overlay-watch',
-        'capture','diagnose','open-diagnostics','check','login-check'])
-    p.add_argument('--output',help=argparse.SUPPRESS)
+    p.add_argument('command',choices=['select',*('start-'+key for key in LONG_TASKS),'worker','worker-watch','pause','stop','overlay','overlay-watch',*DEV_COMMANDS])
+    if DEV_COMMANDS:p.add_argument('--output',help=argparse.SUPPRESS)
     p.add_argument('--job-id',help=argparse.SUPPRESS)
     p.add_argument('--worker-pid',type=int,help=argparse.SUPPRESS)
     p.add_argument('--worker-created',type=float,help=argparse.SUPPRESS)
     args=p.parse_args(argv)
+    if args.command in DEV_COMMANDS:
+        from dev_cli import run
+        return run(ROOT,args)
     if args.command=='select':
         from autopilot.selector import show
         show(ROOT);return 0
@@ -177,13 +148,6 @@ def main(argv=None):
         print('启动 '+LONG_TASKS[mode],flush=True)
         dispatch(ROOT,{'kind':'long','task':mode},wait=True)
         return 0
-    if args.command=='login-check':
-        from autopilot.launcher import dispatch
-        print('正在检查已有值守实例并提交登录验证，请勿重复打开。',flush=True)
-        started=time.monotonic()
-        job_id=dispatch(ROOT,{'kind':'once','task':'login'})
-        print(f'启动检查及提交耗时 {time.monotonic()-started:.1f} 秒。',flush=True)
-        return wait_for_login(ROOT,job_id)
     if args.command=='worker':return worker(ROOT)
     if args.command=='worker-watch':
         if not args.job_id or not args.worker_pid or args.worker_created is None:p.error('无效的执行器看护参数')
@@ -195,23 +159,6 @@ def main(argv=None):
     if args.command in ('overlay','overlay-watch'):
         from autopilot.overlay import run,watch
         (run if args.command=='overlay' else watch)(ROOT);return 0
-    if args.command=='capture':
-        path=Path(args.output).resolve()
-        if path.parent!=(ROOT/'state').resolve() or path.suffix!='.npy':p.error('无效的诊断截图路径')
-        from autopilot.observer import capture_once
-        import numpy as np
-        image=capture_once(ROOT)
-        if image is None:return 1
-        np.save(path,image,allow_pickle=False);return 0
-    if args.command=='diagnose':
-        from autopilot.observer import manual_report
-        manual_report(ROOT,load_json(ROOT/'config/settings.json'));return 0
-    if args.command=='open-diagnostics':
-        folder=ROOT/'state';folder.mkdir(exist_ok=True);os.startfile(folder);return 0
-    if args.command=='check':
-        from autopilot.offline_check import check
-        check(ROOT);return 0
-
 if __name__=='__main__':
     try:raise SystemExit(main())
     except Exception as exc:

@@ -287,8 +287,9 @@ class LoginTests(unittest.TestCase):
     def test_waiter_ignores_old_completion_and_reports_current_failure(self):
         jobs=[dict(id='old',status='completed'),dict(id='new',status='running',stage='等待窗口'),
               dict(id='new',status='failed',reason='未找到表单')]
-        with patch('runner.load_json',side_effect=jobs),patch('runner.time.sleep'),patch('builtins.print') as out:
-            self.assertEqual(runner.wait_for_login(self.root,'new'),1)
+        import dev_cli
+        with patch('dev_cli.load_json',side_effect=jobs),patch('dev_cli.time.sleep'),patch('builtins.print') as out:
+            self.assertEqual(dev_cli.wait_for_login(self.root,'new'),1)
             self.assertIn('未找到表单',str(out.call_args))
             self.assertIn('等待窗口',str(out.call_args_list))
 
