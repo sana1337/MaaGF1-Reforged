@@ -1,6 +1,7 @@
 """Handle a leftover farm before home chores, independently of the next mode."""
 import re
 import time
+from .failures import Code,Failure
 from .runtime import task_options
 from .live import emit
 
@@ -53,7 +54,7 @@ def finish_gray(b,frame=None):
         b.home()
         emit('恢复','灰域遗留作战已结算，已返回主菜单')
         return
-    b.fail('未能核对中断的灰域作战页面，未操作未知战局')
+    b.fail(Failure(Code.HOLD,'未能核对中断的灰域作战页面，未操作未知战局'))
 
 
 def advance_map(b,image):
@@ -78,7 +79,7 @@ def resume_settlement(b):
     frame=b.screen()
     if not (b.ocr('不能同时进行多个作战',(285,245,710,135),frame)
             and b.ocr('确定',(660,455,180,85),frame)):
-        b.fail('已有作战提示发生变化，停止并保留现场')
+        b.fail(Failure(Code.HOLD,'已有作战提示发生变化，停止并保留现场'))
     b.click(750,495)
     collect_result(b)
 
@@ -180,7 +181,7 @@ def recover_previous(b):
     time.sleep(.5)
     frame=b.screen()
     if not b.template('日训_返回基地',frame) or pending(frame)!=mode:
-        b.fail('主菜单遗留作战入口发生变化，未操作作战')
+        b.fail(Failure(Code.HOLD,'主菜单遗留作战入口发生变化，未操作作战'))
     b.progress.begin('startup')
     name={'134':'13-4','gray':'灰域','advance':'0元购'}[mode]
     emit('恢复','主菜单已两次确认返回作战，先处理'+name+'遗留战局')

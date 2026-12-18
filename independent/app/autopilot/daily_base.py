@@ -1,8 +1,20 @@
 """Daily wrappers around the bundle's dormitory and chess pipelines."""
 import time
+from . import limits
 from .core import daily_time,chess_quota,chess_quota_decreased
 from .runtime import task_options,merge
 from .base_overrides import chess_overrides,dormitory_overrides
+
+def navigation_loading(image):
+    # Rotating white ring at the bottom right of the dimmed battle page.
+    if getattr(image,'shape',None)!=(720,1280,3):return False
+    import numpy as np
+    patch=image[540:682,1150:1280,:]
+    y,x=np.ogrid[540:682,1150:1280]
+    radius=(x-1220)**2+(y-608)**2
+    white=patch.min(axis=2)>230
+    return int((white & (radius>=38**2) & (radius<=62**2)).sum())>1050
+
 
 class DailyBase:
     def __init__(self,b,state,save):
@@ -12,7 +24,23 @@ class DailyBase:
         b=self.b
         b.home()
         b.run('日训_基地战斗',{'日训_基地战斗':{'next':[]}})
-        b.run('收归_展开导航',{'收归_展开导航':{'next':[]}})
+        from .live import emit
+        attempts=0
+        # A visible navigation button is not clickable while combat data loads.
+        for tick in range(limits.NAVIGATION_POLLS):
+            b.check()
+            frame=b.screen()
+            if navigation_loading(frame):
+                if tick%10==0:emit('等待','战役数据加载中，暂不操作导航')
+            elif b.template('收归_移动导航',frame):
+                return
+            elif attempts<limits.NAVIGATION_ATTEMPTS and b.template('收归_展开导航',frame):
+                b.run('收归_展开导航',{'收归_展开导航':{'next':[]}})
+                attempts+=1
+                time.sleep(limits.NAVIGATION_INTERVAL)
+                continue
+            time.sleep(limits.NAVIGATION_INTERVAL)
+        b.fail('战役导航未确认展开，未滑动或选择目标')
 
     def open_dorm(self):
         b=self.b

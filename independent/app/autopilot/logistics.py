@@ -1,13 +1,12 @@
 """Bounded, OCR-verified logistics navigation; failures preserve the scene."""
 import re
+from .screens import logistics_receipt
 import time
+from .failures import Code,Failure
 from .core import seconds, atomic_json
-from .logistics_sidebar import RosterUncertain
+from .logistics_sidebar import RosterUncertain,ReceiptArrived
 
 CHAPTERS = ['零','一','二','三','四','五','六','七','八','九','十','十一','十二','十三']
-
-class ReceiptArrived(Exception):
-    """Restart the inventory read after a real return interrupts the page."""
 
 class Logistics:
     def __init__(self, bridge, catalog, state, save):
@@ -17,8 +16,7 @@ class Logistics:
 
     def receipt_interrupt(self):
         image=self.b.screen()
-        if (self.b.ocr('全体出征',(900,580,380,140),image)
-                and self.b.ocr('后勤支援',(0,0,400,100),image)):
+        if logistics_receipt(self.b,image):
             self.b.home()
             self.current_chapter=None
             raise ReceiptArrived()
@@ -174,7 +172,7 @@ class Logistics:
         if info['status']!='active':
             self.b.fail('派遣后未出现倒计时：'+mission)
         if not self.matches_echelon(info['text'],echelon):
-            self.b.fail('派遣后梯队身份校验失败：'+mission)
+            self.b.fail(Failure(Code.HOLD,'派遣后梯队身份校验失败：'+mission))
         self.state['logistics'].append({'echelon':echelon,'mission':mission,'repeats':6,'completed':0,'due':time.time()+info['remaining']})
         self.state.pop('dispatch_pending',None)
         self.state.setdefault('last_logistics',{})[str(echelon)]=mission

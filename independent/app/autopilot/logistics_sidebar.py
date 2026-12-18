@@ -1,5 +1,6 @@
 """Read all logistics timers together in the home screen's left drawer."""
 import re,time
+from .screens import logistics_receipt
 from .core import seconds
 from .live import emit
 
@@ -50,6 +51,10 @@ def parse_row(hits,catalog):
 
 class RosterUncertain(RuntimeError):
     """Read-only check failed. No assignment may be inferred from this result."""
+
+
+class ReceiptArrived(RosterUncertain):
+    """Restart the inventory read after a real return interrupts the page."""
 
 
 def open_arrow(frame):
@@ -224,11 +229,23 @@ class HomeLogistics:
     def close_drawer(self):
         b=self.b
         clicked=False
-        for _ in range(8):
+        interrupted=False
+        for _ in range(10):
             frame=b.screen()
-            if closed_arrow(frame) and b.template('日训_返回基地',frame):return
-            if not clicked and open_arrow(frame) and b.template('日训_返回基地',frame):
-                b.click(760,360)
-                clicked=True
+            if closed_arrow(frame) and b.template('日训_返回基地',frame):
+                if interrupted:
+                    raise ReceiptArrived('核对中出现归队，丢弃旧读数并重新核对')
+                return
+            if open_arrow(frame) and b.template('日训_返回基地',frame):
+                if not clicked:
+                    b.click(760,360)
+                    clicked=True
+            elif logistics_receipt(b,frame):
+                # The receipt covers both arrows. Let the existing home handler
+                # verify the returning teams and apply the continuation policy.
+                emit('后勤','归队弹窗中断侧栏核对，处理后重新读取')
+                b.home()
+                interrupted=True
+                clicked=False
             time.sleep(.45)
         b.fail('核对后勤后主菜单展开栏未确认收起')

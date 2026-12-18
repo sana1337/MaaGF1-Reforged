@@ -1,5 +1,7 @@
 """MAA bridge. Only explicit run/diagnose commands connect to the game."""
 from __future__ import annotations
+from . import limits, screens
+from .failures import Code, Failure, binding_error
 import copy
 import ctypes
 import json
@@ -30,6 +32,9 @@ def interruptible_wait(milliseconds,following):
             'custom_action_param':{'ms':milliseconds},'post_delay':0,'next':following}
 
 class Halt(RuntimeError):
+    pass
+
+class NativeFailure(Halt):
     pass
 
 class LogicLoop(Halt):
@@ -128,7 +133,7 @@ class Bridge:
                                 if not bridge.recorder.private:
                                     import traceback
                                     traceback.print_exc()
-                                bridge.fail('倍速联动失败：'+str(exc),raise_error=False)
+                                bridge.fail(binding_error(exc,'倍速联动失败：'+str(exc)),raise_error=False)
                                 return
                         reco = context.tasker.get_recognition_detail(details['reco_id'])
                         if reco:
@@ -215,8 +220,12 @@ class Bridge:
         if self.abort.is_set():
             raise Halt(self.failure or '已暂停')
         import win32gui
-        if not win32gui.IsWindow(self.hwnd) or win32gui.IsIconic(self.hwnd):
-            self.fail('游戏窗口失效或最小化，停止输入')
+        if not win32gui.IsWindow(self.hwnd):
+            if not self.game_process.is_running():
+                self.fail(Failure(Code.EXITED,'绑定的游戏进程已退出'))
+            self.fail(Failure(Code.PROTECTED,'游戏窗口身份失效，停止输入'))
+        if win32gui.IsIconic(self.hwnd):
+            self.fail(Failure(Code.PROTECTED,'游戏窗口失效或最小化，停止输入'))
         foreground=win32gui.GetForegroundWindow()
         # Seize activates the bound HWND for each input and releases topmost
         # state afterwards. A foreground check during every native wait can
@@ -224,10 +233,10 @@ class Bridge:
         if self.cfg['guard'].get('pause_on_focus_loss',False) and foreground != self.hwnd:
             self.progress.event('foreground_lost',{'game':self.hwnd,'foreground':foreground,
                 'title':win32gui.GetWindowText(foreground)})
-            self.fail('游戏失去前台，停止输入以避免误操作')
+            self.fail(Failure(Code.PROTECTED,'游戏失去前台，停止输入以避免误操作'))
         if time.monotonic()>=self.next_panel_scan:
             if gui_running():
-                self.fail('检测到 MAA 面板运行，停止值守以避免同时控制')
+                self.fail(Failure(Code.PROTECTED,'检测到 MAA 面板运行，停止值守以避免同时控制'))
             self.next_panel_scan=time.monotonic()+.15
 
     def wait(self, job, timeout=180, accept_boundary_stop=False):
@@ -246,13 +255,13 @@ class Bridge:
             self.check()
             now=time.monotonic()
             if until is not None and now > until:
-                self.fail('MAA 操作等待超时')
+                self.fail(Failure(Code.STALLED,'MAA 操作等待超时'))
             # Native OCR and capture often finish within a few milliseconds.
             # Long-running pipelines still yield the CPU between checks.
             elapsed=now-started if started is not None else 1
             time.sleep(.012 if elapsed<.08 else .04 if elapsed<.4 else .12)
         if not job.succeeded and not (accept_boundary_stop and self.boundary_stop and self.yielded and not self.abort.is_set()):
-            raise Halt('MAA 操作失败')
+            raise NativeFailure('MAA 操作失败')
         return job
 
     def monitor(self):
@@ -295,20 +304,20 @@ class Bridge:
                 # drain before examining the screen. Keep other guards active.
                 reason = self.progress.reason(include_loop=False)
                 if (self.root/'state/stop.request').exists():
-                    reason = '用户请求立即暂停'
+                    reason = Failure(Code.STOP,'用户请求立即暂停')
                 if self.progress.active and ctypes.windll.user32.IsHungAppWindow(self.hwnd):
                     if hung_since is None:
                         hung_since = time.monotonic()
                     elif time.monotonic()-hung_since >= 30:
-                        reason = 'Windows 连续30秒报告游戏窗口无响应'
+                        reason = Failure(Code.HUNG,'Windows 连续30秒报告游戏窗口无响应')
                 else:
                     hung_since = None
                 if not self.game_process.is_running():
-                    self.fail('绑定的游戏进程已退出', raise_error=False)
+                    self.fail(Failure(Code.EXITED,'绑定的游戏进程已退出'), raise_error=False)
                     continue
                 handles = self.game_process.num_handles()
                 if handles >= self.cfg['guard']['handle_hard']:
-                    reason = f'游戏句柄达到硬阈值：{handles}'
+                    reason = Failure(Code.HANDLES,f'游戏句柄达到硬阈值：{handles}')
                 elif handles >= self.cfg['guard']['handle_soft']:
                     self.deadline = min(self.deadline, time.time())
                     self.state['maintenance_needed'] = f'游戏句柄 {handles}，请重启游戏后恢复'
@@ -316,7 +325,7 @@ class Bridge:
                     self.fail(reason, raise_error=False)
             except Exception as exc:
                 if not self.abort.is_set():
-                    self.fail('看护线程异常：'+str(exc), raise_error=False)
+                    self.fail(binding_error(exc,'看护线程异常：'+str(exc)), raise_error=False)
 
     def diagnostic_node(self):
         name = self.progress.node
@@ -332,16 +341,26 @@ class Bridge:
     def fail(self, reason, raise_error=True, diagnostic=None):
         if self.interrupt_requested():self.interrupt()
         if not self.abort.is_set():
+            if not isinstance(reason, Failure):
+                reason = Failure(Code.UNKNOWN,reason)
+            if getattr(self,'auth_pending',False) is True and reason.code not in (Code.STOP,Code.BINDING,Code.PROTECTED):
+                reason=Failure(Code.HOLD,'登录结果未确认，等待人工处理')
+            if reason.code==Code.BINDING and hasattr(self,'game_process') and not self.game_process.is_running():
+                reason=Failure(Code.EXITED,'绑定的游戏进程已退出')
             self.failure = reason
             self.abort.set()
             try:
                 self.tasker.post_stop()
             finally:
                 # Drain inputs before spending time on incident screenshots.
-                folder = diagnostic or self.recorder.save(reason, self.state, self.diagnostic_node())
+                try:
+                    folder = diagnostic or self.recorder.save(reason, self.state, self.diagnostic_node())
+                except Exception:
+                    folder = ''
+                    print('诊断写入失败，保留故障分类',flush=True)
                 from .worker_watch import retry_marker
                 atomic_json(self.root/'state/paused.json', {'reason':reason,
-                    **retry_marker(self,manual.current,reason),
+                    'failure_code':reason.code.value, **retry_marker(self,manual.current,reason),
                     'task':self.progress.task,'node':self.progress.node,'diagnostic':str(folder)})
                 print('已暂停：'+reason+'\n任务：'+self.progress.task+'；节点：'+self.progress.node+'\n诊断：'+str(folder), flush=True)
         if raise_error:
@@ -380,13 +399,13 @@ class Bridge:
                     if self.speed:
                         self.speed.task(kind)
                     self.check()
-                    if any((self.root/'state'/f).exists() for f in ('pause.request','stop.request')):
-                        self.fail('恢复前收到暂停或停止请求')
+                    if limits.stop_requested(self.root):
+                        self.fail(Failure(Code.STOP,'恢复前收到暂停或停止请求'))
         except Halt as exc:
-            reason=str(exc)
-            if reason=='MAA 操作失败':
-                reason=f'{kind} 流程失败：入口 {entry}，停在 {self.progress.node}；已停止输入并保存现场'
-            self.fail(reason)
+            if isinstance(exc,NativeFailure):
+                self.fail(Failure(Code.PIPELINE,
+                    f'{kind} 流程失败：入口 {entry}，停在 {self.progress.node}；已停止输入并保存现场'))
+            self.fail(str(exc))
         finally:
             self.progress.active = False
 
@@ -402,8 +421,8 @@ class Bridge:
                 try:
                     self.wait(job,timeout,accept_boundary_stop=True)
                     return job.get()
-                except Halt as exc:
-                    if str(exc)!='MAA 操作失败' or not self.farm_pause or self.abort.is_set():raise
+                except NativeFailure:
+                    if not self.farm_pause or self.abort.is_set():raise
                     route=retry_entry(self.farm_pause.retry)
                     if not route:raise
                     self.farm_pause.retry=None
@@ -423,13 +442,13 @@ class Bridge:
         self.wait(self.tasker.post_stop(), 10)
         self.check()
         if kind not in ('gray','advance','134'):
-            self.fail(reason+'；不重跑单次操作')
+            self.fail(Failure(Code.STOP,reason+'；不重跑单次操作'))
         path = self.root/'state/loop-recovery.json'
-        cooldown = self.cfg['guard'].get('loop_guard',{}).get('retry_cooldown_seconds',1800)
+        cooldown = self.cfg['guard'].get('loop_guard',{}).get('retry_cooldown_seconds',limits.LOOP_COOLDOWN)
         if time.time()-load_json(path,{}).get('attempt_at',0) < cooldown:
-            self.fail(reason+'；恢复冷却期内再次异常，停止重试')
-        if any((self.root/'state'/f).exists() for f in ('stop.request','pause.request')):
-            self.fail(reason+'；收到停止或暂停请求')
+            self.fail(Failure(Code.LOOP,reason+'；恢复冷却期内再次异常，停止重试'))
+        if limits.stop_requested(self.root):
+            self.fail(Failure(Code.STOP,reason+'；收到停止或暂停请求'))
         folder = self.recorder.save(reason, self.state, self.diagnostic_node())
         record = {'attempt_at':time.time(),'task':kind,'diagnostic':str(folder),'result':'checking'}
         atomic_json(path, record)
@@ -438,9 +457,12 @@ class Bridge:
         if self.speed:
             self.speed.apply(1.0,'逻辑循环恢复')
         if not retry_from_known_page(self, kind, incident):
-            record['result']='stopped'
+            requested=limits.stop_requested(self.root)
+            record['result']='user_stop' if requested else 'unverified'
             atomic_json(path,record)
-            self.fail(reason+'；未确认安全入口或已请求停止', diagnostic=folder)
+            detail='收到停止或暂停请求' if requested else '未确认安全入口，保留现场待重新识别'
+            code=Code.STOP if requested else (Code.DEPLOYMENT if kind=='134' else Code.LOOP)
+            self.fail(Failure(code,reason+'；'+detail),diagnostic=folder)
         record['result']='home_verified'
         atomic_json(path,record)
         print('已核对主菜单，重新进入原长期任务 '+kind, flush=True)
@@ -448,7 +470,7 @@ class Bridge:
     def screen(self):
         im = self.wait(self.controller.post_screencap(), 20).get()
         if im is None:
-            self.fail('无法取得截图')
+            self.fail(Failure(Code.CAPTURE,'无法取得截图'))
         self.recorder.frame(im)
         return im
 
@@ -552,9 +574,9 @@ class Bridge:
         for _ in range(10):
             image=self.screen()
             # Keep existing assignments unless a low resource threshold requires change.
-            if self.ocr('全体出征', (900,580,380,140),image):
+            if screens.deployment_button(self,image):
                 stable_home=False
-                if self.ocr('后勤支援',(0,0,400,100),image):
+                if screens.logistics_title(self,image):
                     from .logistics_receipt import handle_receipt
                     handle_receipt(self,image)
                     self.receipts+=1
@@ -577,7 +599,7 @@ class Bridge:
                 stable_home=False
                 self.check()
                 self.key(27)
-        self.fail('无法返回主菜单')
+        self.fail(Failure(Code.HOME,'无法返回主菜单'))
 
     def stock(self):
         self.home()

@@ -100,6 +100,7 @@ def worker(root):
         status('starting')
         logs=root/'state/logs';logs.mkdir(parents=True,exist_ok=True)
         log=logs/(time.strftime('%Y%m%d-%H%M%S')+'-'+request['id'][:8]+'.log')
+        guard=None
         with log.open('a',encoding='utf-8',buffering=1) as stream,contextlib.redirect_stdout(stream),contextlib.redirect_stderr(stream):
             try:
                 from autopilot.launcher import clear_start_flags
@@ -113,8 +114,8 @@ def worker(root):
                     emit('保活',SHORT_TASKS[kind]+'异常中断，一小时后重新核对进度')
                 if state:atomic_json(root/'state/state.json',state)
                 status('running')
-                from autopilot.worker_watch import launch,restart_bound_game
-                launch(root,request)
+                from autopilot.worker_watch import supervise,restart_bound_game
+                if request['kind']=='long':guard=supervise(root,request)
                 if request.get('native_recovery'):
                     from autopilot.live import emit
                     emit('保活','重新接管长期任务 '+LONG_TASKS[request['task']])
@@ -124,9 +125,13 @@ def worker(root):
                 return 0
             except Exception as exc:
                 traceback.print_exc()
+                from autopilot.worker_watch import retry_initialization
+                retry_initialization(root,request)
                 status('failed',str(exc))
                 atomic_json(root/'state/startup-error.json',{'reason':str(exc),'at':time.time()})
                 return 1
+            finally:
+                if guard is not None:guard.set()
 
 def main(argv=None):
     p=argparse.ArgumentParser(description='少女前线独立值守')
@@ -167,7 +172,7 @@ if __name__=='__main__':
         if len(sys.argv)>1 and sys.argv[1]=='worker':
             request=load_json(ROOT/'state/request.json',{})
             previous=load_json(ROOT/'state/job.json',{})
-            if request.get('id') and previous.get('id')!=request['id']:
+            if request.get('id') and not request.get('native_recovery') and previous.get('id')!=request['id']:
                 atomic_json(ROOT/'state/job.json',{**request,'status':'failed','reason':str(exc),'at':time.time()})
         print(str(exc),file=sys.stderr)
         if sys.stdout is None and len(sys.argv)>1 and sys.argv[1]=='select':

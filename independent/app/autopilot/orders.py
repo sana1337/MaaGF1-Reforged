@@ -1,4 +1,5 @@
 """Weekly equipment orders; actual quota and a persisted intent prevent repeats."""
+from .failures import Code, Failure
 import re
 import time
 from .core import next_reset, seconds
@@ -85,7 +86,7 @@ class Orders:
                     if not self.b.ocr('^0$',(708,305,48,50),only_rec=True):
                         self.b.click(316,514)
                     if not self.b.ocr('^0$',(708,305,48,50),only_rec=True):
-                        self.b.fail('领取装备未确认零次快速制造，禁止确认')
+                        self.b.fail(Failure(Code.HOLD,'领取装备未确认零次快速制造，禁止确认'))
                     self.b.click_text('确定',(840,460,200,90))
                 elif not self.template('equipment-result-banner.png',[35,5,540,90],.88):
                     self.b.fail('装备领取未出现预期确认页，未继续操作')

@@ -1,5 +1,6 @@
 """Detect repeated effective inputs, independent of frame changes and polling."""
 from collections import deque
+from . import screens,limits
 import time
 
 
@@ -16,6 +17,9 @@ class LoopGuard:
 
     def record(self, name, detail, now):
         if self.incident:
+            return
+        if self.task == '134' and name == '134保护_开战未生效':
+            self._trip('两次开战后仍在部署页', [name], 2, 0)
             return
         if self.task == '134' and name == '134部署_一队位置发现二队':
             self._trip('一队部署位置被二队占用', [name], 1, 0)
@@ -85,16 +89,17 @@ def retry_from_known_page(b, kind, incident):
         return False
     def allowed():
         b.check()
-        return not any((b.root/'state'/flag).exists() for flag in ('stop.request','pause.request'))
+        return not limits.stop_requested(b.root)
     if not allowed():
         return False
     frame = b.screen()
     if not b.template('日训_返回基地', frame):
-        if kind != '134' or not all(n.startswith('134部署_') for n in incident['nodes']):
+        prebattle={'134战斗_开始作战','134战斗_开始作战假点击','134战斗_点击2队单vv准备补给',
+                   '134保护_开战未生效','134保护_重试开战'}
+        if kind != '134' or not incident['nodes'] or not all(
+                n.startswith('134部署_') or n in prebattle for n in incident['nodes']):
             return False
-        if not (b.template('134部署_部署梯队', frame)
-                and b.ocr('开始作战', (944,571,335,148), frame)
-                and b.ocr('任务选择', (0,0,155,95), frame)):
+        if not screens.deployment_134(b,frame):
             return False
         if not allowed():
             return False

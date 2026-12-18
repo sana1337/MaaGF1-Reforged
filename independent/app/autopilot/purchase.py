@@ -1,4 +1,5 @@
 """At most one 10-coin procurement per week; never buys currency."""
+from .failures import Code, Failure
 import time
 from .core import next_reset
 from .quests import needed
@@ -43,7 +44,7 @@ class Purchase:
         result=self.b.wait(self.b.tasker.post_recognition('TemplateMatch',JTemplateMatch(
             template=['Routine/purchase-coin.png'],roi=[797,530,50,45],threshold=[.94]),self.b.screen()),30).get()
         if not result or not any(n.recognition and n.recognition.hit for n in result.nodes):
-            self.b.fail('未确认单次采购使用采购币，禁止购买')
+            self.b.fail(Failure(Code.HOLD,'未确认单次采购使用采购币，禁止购买'))
         price=self.b.ocr('^10$',(845,535,60,35),only_rec=True)
         balance=self.b.ocr(r'^\d+$',(765,8,125,45),only_rec=True)
         if len(price)!=1 or len(balance)!=1:

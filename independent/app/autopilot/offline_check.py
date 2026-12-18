@@ -32,7 +32,7 @@ def check(root):
     results.append('Python、Tk、Windows 与倍速依赖可加载；未连接倍速进程')
     from maa.toolkit import Toolkit
     from maa.resource import Resource
-    Toolkit.init_option(root/'checks/native')
+    Toolkit.init_option(root/'checks/generated/native')
     from maa.tasker import Tasker
     assert Tasker.set_reco_image_cache_limit(64),'MAA 识别图像缓存限制失败'
     results.append('MAA 原生识别图像缓存上限 64 设置通过')

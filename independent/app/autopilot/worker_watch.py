@@ -2,15 +2,17 @@
 import os
 import shutil
 import subprocess
+import threading
 import time
 from datetime import datetime
 from pathlib import Path
 from .core import atomic_json,load_json,CN
 from .selection import LONG_TASKS
 
-HEARTBEAT_LIMIT=90
-PROGRESS_LIMIT=180
-RESTART_LIMIT=2
+from .failures import Code,Failure,legacy_code
+from .limits import (HEARTBEAT_LIMIT,PROGRESS_LIMIT,RETRY_DELAYS,ROUTINE_LIMIT,
+                     RESTART_WINDOW,ESCALATION_WINDOW,stop_requested,GUARD_POLL,DISPATCH_RETRY)
+
 ROUTINES=('train','fusion','camp','pool','dormitory','weekly','chess','orders')
 
 
@@ -29,23 +31,70 @@ def health(b,session):
             'stalled':int(time.monotonic()-b.progress.advanced) if b.progress.active else 0}
 
 
+def supervise(root,request):
+    # Keep a process handle. If the guard dies before us, replace only our own guard.
+    def spawn():
+        try:
+            return launch(root,request)
+        except OSError:
+            print('看护进程暂未启动，稍后重试',flush=True)
+    guard=spawn()
+    finished=threading.Event()
+    def check():
+        nonlocal guard
+        while not finished.wait(GUARD_POLL):
+            if guard is None or guard.poll() is not None:
+                guard=spawn()
+    threading.Thread(target=check,name='guard-monitor',daemon=True).start()
+    return finished
+
+
+def retry_initialization(root,request):
+    # Before Bridge exists we cannot use Bridge.fail. Never override a decision
+    # already made by a live session (including an embedded one-off).
+    from .limits import stop_requested
+    path=root/'state/paused.json'
+    if request['kind']!='long' or path.exists() or stop_requested(root):return
+    job=load_json(root/'state/job.json',{})
+    if job.get('id')!=request['id'] or job.get('status')!='running':return
+    atomic_json(path,{'retry_job':request['id'],'failure_code':Code.STARTUP.value,
+        'recheck_startup':True,'reason':'初始化未完成，稍后重新核对启动环境'})
+
+
 def retry_marker(b,session,reason):
-    if not session or not session.long or session.once or session.phase!='running':return {}
+    if not session or not session.long or session.once or session.phase!='running':
+        return {}
+    root=getattr(b,'root',None)
+    if isinstance(root,Path) and stop_requested(root):
+        return {}
     task=b.progress.task
-    if task=='startup':
-        if not (session.request.get('native_recovery') and reason.startswith('启动后未识别到主菜单')):return {}
-    elif b.recorder.private or (task not in (*LONG_TASKS,'navigation','logistics') and not routine(b)):return {}
-    elif task in LONG_TASKS and not routine(b) and reason in ("倍速联动失败：'pid'", "看护线程异常：'pid'"):
-        # A missing metadata key is a failed lookup, not a conflicting game.
-        # A new worker revalidates the window and its process before any input.
-        return {'retry_job':session.request['id']}
-    elif not routine(b) and not any(t in reason for t in ('流程失败：入口','没有有效节点推进','疑似节点循环',
-            '画面长期静止','游戏窗口无响应','MAA 操作等待超时','绑定的游戏进程已退出',
-            '无法取得截图','无法返回主菜单','刷图流程结束但没有到达预期结算边界',
-            '逻辑循环：','游戏句柄达到硬阈值')):return {}
-    if any(t in reason for t in ('用户','已请求停止','收到停止','收到暂停','不重跑',
-            '最小化','失去前台','MAA 面板','倍速联动失败','禁止购买','禁止确认','人工核对')):return {}
-    return {'retry_job':session.request['id'],**({'routine':routine(b)} if routine(b) else {})}
+    side=routine(b)
+    code=reason.code if isinstance(reason,Failure) else legacy_code(reason)
+    result={'retry_job':session.request['id']}
+    if code in (Code.STOP,Code.PROTECTED,Code.BINDING,Code.HOLD):
+        return {}
+    if getattr(b,'auth_pending',False) is True or getattr(b,'manual_rejoin',False) is True and b.recorder.private:
+        return {}
+    if (task=='startup' or b.recorder.private and getattr(b,'observing_startup',False) is True):
+        # An interrupted login, credential prompt or manual rejoin is never retried.
+        if getattr(b,'observing_startup',False) is True and code in (Code.STALLED,Code.STARTUP,Code.PIPELINE,Code.CAPTURE,Code.UNKNOWN,Code.EXITED):
+            return {**result,'recheck_startup':True}
+        return result if code==Code.STARTUP and session.request.get('native_recovery') else {}
+    if b.recorder.private or (task not in (*LONG_TASKS,'navigation','logistics') and not side):
+        return {}
+    if code==Code.PID_MISSING:
+        return result if task in LONG_TASKS and not side else {}
+    if side:
+        return {**result,'routine':side}
+    if code==Code.DIALOG:
+        return {**result,'recheck_dialog':True} if task=='134' else {}
+    if code==Code.DEPLOYMENT:
+        return {**result,'recheck_deployment':True}
+    if code==Code.UNKNOWN:
+        # Re-enter through verified navigation, never escalate an unclassified
+        # scene to a forced game restart just because it happened twice.
+        return {**result,'recheck_scene':True}
+    return result
 
 
 def stall_reason(owner,job_id,pid,now):
@@ -53,14 +102,14 @@ def stall_reason(owner,job_id,pid,now):
     if now-owner.get('at',now)>=HEARTBEAT_LIMIT:
         return f'执行器心跳中断 {HEARTBEAT_LIMIT} 秒'
     if owner.get('routine') in ROUTINES:
-        if owner.get('stalled',0)>=360:return '日常任务连续 360 秒没有有效进展'
+        if owner.get('stalled',0)>=ROUTINE_LIMIT:return f'日常任务连续 {ROUTINE_LIMIT} 秒没有有效进展'
     elif owner.get('task') in (*LONG_TASKS,'navigation','logistics') and owner.get('stalled',0)>=PROGRESS_LIMIT:
         return f'主流程连续 {PROGRESS_LIMIT} 秒没有有效进展'
 
 
 def launch(root,request):
     import psutil
-    subprocess.Popen([str(root/'runtime/python/Scripts/pythonw.exe'),'-B','-E','-s','-X','utf8',
+    return subprocess.Popen([str(root/'runtime/python/Scripts/pythonw.exe'),'-B','-E','-s','-X','utf8',
         str(root/'app/runner.py'),'worker-watch','--job-id',request['id'],
         '--worker-pid',str(os.getpid()),'--worker-created',str(psutil.Process().create_time())],
         cwd=root,creationflags=subprocess.CREATE_NO_WINDOW)
@@ -69,7 +118,7 @@ def launch(root,request):
 def retry_allowed(root,job_id,now):
     job=load_json(root/'state/job.json',{})
     if job.get('id')!=job_id or job.get('kind')!='long' or job.get('task') not in LONG_TASKS:return False
-    if any((root/'state'/name).exists() for name in ('stop.request','pause.request')):return False
+    if stop_requested(root):return False
     owner=load_json(root/'state/owner.json',{})
     if owner.get('job_id')==job_id and owner.get('once'):return False
     request=load_json(root/'state/request.json',{})
@@ -102,37 +151,80 @@ def save_crash(root,job_id,pid,reason='执行器进程异常退出，内部看�
     return folder
 
 
+def recent_by_task(record, task, now):
+    # Older installations stored one unlabelled list. Adopt it only on upgrade.
+    source=record.get('by_task')
+    if not isinstance(source,dict):
+        source={record.get('task',task):record.get('attempts',[])}
+    return {key:[t for t in source.get(key,[]) if isinstance(t,(float,int))
+                 and 0<=now-t<RESTART_WINDOW] for key in LONG_TASKS}
+
+
+def wait_for_retry(root,job_id,delay):
+    deadline=time.monotonic()+delay
+    while True:
+        if not retry_allowed(root,job_id,time.time()):
+            return False
+        remaining=deadline-time.monotonic()
+        if remaining<=0:
+            return True
+        time.sleep(min(1,remaining))
+
+
 def recover(root,job_id,pid,now=None,dispatch_fn=None,reason=None):
     now=time.time() if now is None else now
     if not retry_allowed(root,job_id,now):return False
     job=load_json(root/'state/job.json')
     marker=load_json(root/'state/paused.json',{})
     reason=reason or marker.get('reason') or '执行器进程异常退出'
-    folder=marker.get('diagnostic') or save_crash(root,job_id,pid,reason)
+    try:
+        folder=marker.get('diagnostic') or save_crash(root,job_id,pid,reason)
+    except OSError:
+        folder=''
     record=load_json(root/'state/worker-recovery.json',{})
-    recent=[t for t in record.get('attempts',[]) if now-t<3600]
-    if len(recent)>=RESTART_LIMIT:
+    task=job['task']
+    history=recent_by_task(record,task,now)
+    recent=history[task]
+    delay=RETRY_DELAYS[min(len(recent),len(RETRY_DELAYS)-1)]
+    if delay:
         if not retry_allowed(root,job_id,now):return False
-        reason='执行器一小时内已自动恢复两次，停止重启并保留崩溃现场'
-        atomic_json(root/'state/job.json',{**job,'status':'failed','reason':reason,'at':now})
-        atomic_json(root/'state/paused.json',{'reason':reason,'diagnostic':str(folder)})
-        return False
+        atomic_json(root/'state/worker-recovery.json',{
+            'job_id':job_id,'task':task,'by_task':history,'attempts':recent,
+            'cause':reason,'last_diagnostic':str(folder),'retry_at':now+delay})
+        if not wait_for_retry(root,job_id,delay):return False
+        now+=delay
+        history=recent_by_task({'by_task':history},task,now)
+        recent=history[task]
     # Check again after saving evidence: a user stop always wins the race.
     if not retry_allowed(root,job_id,now):return False
     owner=load_json(root/'state/owner.json',{})
     request={'kind':job['kind'],'task':job['task'],'native_recovery':True,'parent_id':job_id,
         'recover_battle':job['task']=='134' and owner.get('task')=='134'}
-    escalate=(any(now-t<900 for t in recent) or '游戏窗口无响应' in reason or '硬阈值' in reason)
+    code=marker.get('failure_code') if marker.get('retry_job')==job_id else None
+    if code is None:
+        code=legacy_code(reason)
+    escalate=any(now-t<ESCALATION_WINDOW for t in recent) or code in (Code.HUNG,Code.HANDLES)
     side=marker.get('routine') or (owner.get('routine') if owner.get('job_id')==job_id else None)
     if side in ROUTINES:
         request['defer_routine']=side
         escalate=True
+    if (marker.get('recheck_deployment') or marker.get('recheck_dialog')) and job['task']=='134':
+        # Re-acquire the same game. Never terminate an unidentified scene.
+        request['recover_battle']=True
+        escalate=False
+    if marker.get('recheck_scene'):
+        escalate=False
+    if marker.get('recheck_startup') or code==Code.STARTUP:
+        request['recover_battle']=task=='134'
+        escalate=False
     if (escalate and owner.get('pid')==pid and owner.get('job_id')==job_id
             and owner.get('game_pid') and owner.get('game_created')):
         request['restart_game']=[owner['game_pid'],owner['game_created']]
     recent.append(now)
-    atomic_json(root/'state/worker-recovery.json',{'attempts':recent,'last_diagnostic':str(folder),
+    atomic_json(root/'state/worker-recovery.json',{'attempts':recent,'by_task':history,
+        'task':task,'delay_seconds':delay,'last_diagnostic':str(folder),
         'job_id':job_id,'cause':reason,'restart_game':bool(request.get('restart_game'))})
+    if not retry_allowed(root,job_id,now):return False
     if dispatch_fn is None:
         from .launcher import dispatch
         dispatch_fn=dispatch
@@ -197,6 +289,22 @@ def watch(root,job_id,pid,created):
             except (OSError,ValueError):
                 pass
             time.sleep(2)
-        if reason:recover(root,job_id,pid,reason=reason)
-        else:recover(root,job_id,pid)
+        handoff(root,job_id,pid,reason)
     return 0
+
+
+def handoff(root,job_id,pid,reason=None):
+    # Retain ownership until the next worker accepts the request. Lock
+    # contention, temporary I/O errors and failed spawns are not a user stop.
+    while True:
+        try:
+            if reason is None:return recover(root,job_id,pid)
+            return recover(root,job_id,pid,reason=reason)
+        except Exception as exc:
+            try:
+                if not retry_allowed(root,job_id,time.time()):return False
+                atomic_json(root/'state/dispatch-retry.json',{'job_id':job_id,
+                    'error':type(exc).__name__,'retry_at':time.time()+DISPATCH_RETRY})
+                if not wait_for_retry(root,job_id,DISPATCH_RETRY):return False
+            except (OSError,ValueError):
+                time.sleep(DISPATCH_RETRY)

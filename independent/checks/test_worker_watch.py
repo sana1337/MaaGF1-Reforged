@@ -43,11 +43,75 @@ class WorkerCrashGuardTests(unittest.TestCase):
         atomic_json(self.root/'state/job.json',{**self.job,'kind':'once','task':'orders'})
         self.assertFalse(retry_allowed(self.root,'old',10000))
 
-    def test_two_retries_per_hour_then_save_and_pause(self):
+    def test_third_attempt_waits_then_automatically_resumes(self):
         atomic_json(self.root/'state/worker-recovery.json',{'attempts':[9900,9950]})
-        self.assertFalse(recover(self.root,'old',123,10000,lambda *_:self.fail('restart')))
-        self.assertEqual(load_json(self.root/'state/job.json')['status'],'failed')
-        self.assertTrue((self.root/'state/paused.json').exists())
+        calls=[]
+        with patch('autopilot.worker_watch.wait_for_retry',return_value=True) as wait:
+            self.assertTrue(recover(self.root,'old',123,10000,lambda r,j:calls.append(j)))
+        wait.assert_called_once_with(self.root,'old',30)
+        self.assertEqual(calls[0]['task'],'134')
+        self.assertNotIn('retry_at',load_json(self.root/'state/worker-recovery.json'))
+        self.assertFalse((self.root/'state/paused.json').exists())
+
+    def test_many_failures_always_retry_with_bounded_wait(self):
+        from autopilot.worker_watch import RETRY_DELAYS
+        calls=[]
+        with patch('autopilot.worker_watch.wait_for_retry',return_value=True) as wait:
+            now=10000
+            for i in range(14):
+                self.assertTrue(recover(self.root,'old',123,now,lambda r,j:calls.append(j)))
+                now=load_json(self.root/'state/worker-recovery.json')['attempts'][-1]+5
+        self.assertEqual(len(calls),14)
+        self.assertEqual([c.args[2] for c in wait.call_args_list],list(RETRY_DELAYS[2:])+[300]*7)
+
+    def test_old_job_cannot_relaunch_during_cooldown(self):
+        def cancel(_):
+            atomic_json(self.root/'state/request.json',{'id':'new'})
+        atomic_json(self.root/'state/worker-recovery.json',{'attempts':[9900,9950]})
+        with patch('autopilot.worker_watch.time.sleep',side_effect=cancel):
+            self.assertFalse(recover(self.root,'old',123,10000,lambda *_:self.fail('restart')))
+
+    def test_stop_and_pause_while_waiting(self):
+        for flag in ('stop.request','pause.request'):
+            path=self.root/'state'/flag
+            atomic_json(self.root/'state/worker-recovery.json',{'attempts':[9900,9950]})
+            with patch('autopilot.worker_watch.time.sleep',side_effect=lambda _:path.touch()):
+                self.assertFalse(recover(self.root,'old',123,10000,lambda *_:self.fail('restart')))
+            self.assertTrue(path.exists())
+            path.unlink()
+
+    def test_cross_mode_history_does_not_spend_another_tasks_retries(self):
+        atomic_json(self.root/'state/worker-recovery.json',{'task':'advance','attempts':[9998,9999]})
+        atomic_json(self.root/'state/owner.json',{'job_id':'old','pid':123,'task':'134','game_pid':10,'game_created':100})
+        calls=[]
+        with patch('autopilot.worker_watch.wait_for_retry') as wait:
+            self.assertTrue(recover(self.root,'old',123,10000,lambda r,j:calls.append(j)))
+        wait.assert_not_called()
+        self.assertNotIn('restart_game',calls[0])
+        history=load_json(self.root/'state/worker-recovery.json')['by_task']
+        self.assertEqual(history['advance'],[9998,9999])
+        self.assertEqual(history['134'],[10000])
+
+    def test_startup_recheck_does_not_kill_unverified_game(self):
+        from autopilot.worker_watch import retry_marker
+        from autopilot.failures import Failure,Code
+        from unittest.mock import Mock
+        b=Mock(root=self.root,auto_routine=None,observing_startup=True)
+        b.progress.task='startup'
+        b.recorder.private=True
+        session=Mock(long=True,phase='running',once=None,request=self.job)
+        reason=Failure(Code.STALLED,'例行检查')
+        marker=retry_marker(b,session,reason)
+        self.assertTrue(marker['recheck_startup'])
+        b.observing_startup=False
+        self.assertFalse(retry_marker(b,session,reason))
+        atomic_json(self.root/'state/paused.json',dict(marker,reason=reason,diagnostic='test'))
+        atomic_json(self.root/'state/worker-recovery.json',{'attempts':[9999]})
+        atomic_json(self.root/'state/owner.json',{'job_id':'old','pid':123,'task':'startup','game_pid':10,'game_created':100})
+        calls=[]
+        self.assertTrue(recover(self.root,'old',123,10000,lambda r,j:calls.append(j)))
+        self.assertNotIn('restart_game',calls[0])
+        self.assertTrue(calls[0]['recover_battle'])
 
     def test_expired_budget_does_not_block(self):
         atomic_json(self.root/'state/worker-recovery.json',{'attempts':[1,2]})

@@ -1,6 +1,7 @@
 from __future__ import annotations
 from collections import deque
 from datetime import datetime
+from .failures import Code, Failure
 import json
 import re
 import threading
@@ -120,11 +121,11 @@ class Progress:
             now = time.monotonic() if now is None else now
             limit = self.cfg['task_no_progress_seconds'].get(self.task, self.cfg['no_progress_seconds'])
             if now-self.advanced >= limit:
-                return f'{self.task} 连续 {int(now-self.advanced)} 秒没有有效节点推进，最近节点 {self.node}'
+                return Failure(Code.STALLED,f'{self.task} 连续 {int(now-self.advanced)} 秒没有有效节点推进，最近节点 {self.node}')
             if now-self.round_at >= self.cfg['round_timeout_seconds'].get(self.task, 1200):
-                return f'{self.task} 超过本轮完成时限，疑似节点循环'
+                return Failure(Code.STALLED,f'{self.task} 超过本轮完成时限，疑似节点循环')
             if now-self.last_image_change >= limit and now-self.advanced >= min(180, limit):
-                return '画面长期静止且流程未推进'
+                return Failure(Code.STALLED,'画面长期静止且流程未推进')
             return None
 
     def snapshot(self):

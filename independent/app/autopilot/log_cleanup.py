@@ -7,17 +7,48 @@ from .core import atomic_json,load_json
 ROOT=Path(__file__).resolve().parents[2]
 
 def owned(path,root):
-    return path.resolve().is_relative_to(root.resolve()) and not path.is_symlink()
+    # Reject redirects through a symlink or NTFS junction, even inside the bundle.
+    try:
+        relative=path.relative_to(root)
+        return (not path.is_symlink() and path.resolve()==root.resolve()/relative
+                and path.resolve().is_relative_to(root.resolve()))
+    except (OSError,ValueError,RuntimeError):
+        return False
+
+def check_artifacts(root,now):
+    """Bound only MAA-generated artifacts. Never select the active maafw.log."""
+    base=root/'checks/generated'
+    if not base.is_dir() or not owned(base,root):return []
+    paths=[]
+    for name in ('native','native-release','native-cpu'):
+        debug=base/name/'debug'
+        if not debug.is_dir() or not owned(debug,base):continue
+        for folder,pattern in (
+            (debug,r'maafw\.bak\.\d{4}\.\d\d\.\d\d-\d\d\.\d\d\.\d\d\.\d{3}\.log'),
+            (debug/'on_error',r'\d{4}\.\d\d\.\d\d-\d\d\.\d\d\.\d\d\.\d{3}_.+\.(png|jpg|jpeg)')):
+            if not folder.is_dir() or not owned(folder,base):continue
+            for p in folder.iterdir():
+                if p.is_file() and owned(p,base) and re.fullmatch(pattern,p.name):
+                    st=p.stat()
+                    paths.append((st.st_mtime,st.st_size,p))
+    total=0
+    expired=[]
+    for at,size,p in sorted(paths,reverse=True):
+        total+=size
+        if now-at>3*86400 or total>32*1024**2:
+            expired.append(p)
+    return expired
+
 
 def candidates(root,now=None):
     now=time.time() if now is None else now
     base=root/'state'
-    if not (root/'config/settings.json').is_file():raise ValueError('值守目录校验失败')
+    if not owned(base,root) or not (root/'config/settings.json').is_file():raise ValueError('值守目录校验失败')
     groups=[(base/'logs',r'\d{8}-\d{6}-[a-f0-9]{8}\.log',7,15,30,1)]
     for folder in (base/'debug',base/'debug/debug',base/'observer/debug'):
         groups += [(folder,r'maafw\.bak\..*\.log',3,3,100,0),
                    (folder/'on_error',r'.*\.(png|jpg|jpeg)',3,30,60,3)]
-    result=[]
+    result=check_artifacts(root,now)
     for folder,pattern,days,count,mib,minimum in groups:
         if not folder.exists() or not owned(folder,base):continue
         files=sorted([p for p in folder.iterdir() if p.is_file() and owned(p,base) and re.fullmatch(pattern,p.name)],
@@ -38,7 +69,7 @@ def run(apply=False,root=ROOT,now=None):
         except OSError:skipped.append(str(path.relative_to(root)))
     base=root/'state/diagnostics'
     latest=load_json(root/'state/latest-diagnostic.json',{}).get('path')
-    if base.exists() and owned(base,root):
+    if base.exists() and owned(base,root) and owned(root/'state',root):
         folders=sorted([p for p in base.iterdir() if p.is_dir() and owned(p,base)
             and re.fullmatch(r'\d{8}-\d{6}-\d{6}',p.name) and (p/'report.json').is_file()],reverse=True)
         total=0

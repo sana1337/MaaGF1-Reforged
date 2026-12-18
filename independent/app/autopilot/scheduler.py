@@ -1,4 +1,5 @@
 from __future__ import annotations
+from .failures import Code, Failure
 import time
 import gc
 from .core import load_json,atomic_json,validate_catalog,learn_rates,daily_time
@@ -145,6 +146,11 @@ class Scheduler:
             if self.b.yielded:
                 break
             names={n.name for n in detail.nodes} if detail else set()
+            if mode=='134':
+                from .blocking_dialog import DIALOGS
+                for modal in DIALOGS:
+                    if modal in names:
+                        self.b.fail(Failure(Code.DIALOG,'134 现场中断：'+modal))
             if mode=='advance' and '值守_已有作战' in names:
                 from .interrupted import resume_settlement
                 if resumed:
@@ -159,17 +165,28 @@ class Scheduler:
                 if time.time()>=self.b.deadline:
                     break
                 continue
-            self.b.fail('刷图流程结束但没有到达预期结算边界')
+            self.b.fail(Failure(Code.BOUNDARY,'刷图流程结束但没有到达预期结算边界'))
 
     def restart_for_maintenance(self):
         from .startup import check_stop,wait_game,enter_home
         from . import gameboot
         now=time.time()
         history=[t for t in self.state.get('maintenance_restarts',[]) if now-t<3600]
-        if len(history)>=3:
-            self.b.fail('一小时内游戏维护重启已达3次，保存现场排查重启循环')
         check_stop(self.root)
         self.b.home()  # Never interrupt a battle for a soft handle limit.
+        if len(history)>=3:
+            from .limits import RETRY_DELAYS,stop_requested
+            remaining=min(RETRY_DELAYS[-1],max(0,history[-1]+RETRY_DELAYS[-1]-now))
+            deadline=time.monotonic()+remaining
+            if remaining:
+                print(f'维护重启频繁，在主菜单等待 {remaining:.0f} 秒后继续',flush=True)
+            while time.monotonic()<deadline:
+                self.b.check()
+                if stop_requested(self.root):
+                    self.b.fail(Failure(Code.STOP,'维护等待期间收到用户停止请求'))
+                time.sleep(max(0,min(1,deadline-time.monotonic())))
+            now=time.time()
+            check_stop(self.root)
         game=self.b.game_process
         self.b.close()
         check_stop(self.root)
@@ -218,7 +235,7 @@ class Scheduler:
             while True:
                 self.cleanup_logs()
                 if (self.root/'state/pause.request').exists():
-                    self.b.fail('已到达安全切换点，按用户请求暂停')
+                    self.b.fail(Failure(Code.STOP,'已到达安全切换点，按用户请求暂停'))
                 if self.state.get('maintenance_needed'):
                     self.restart_for_maintenance()
                     logistics=Logistics(self.b,self.catalog,self.state,self.save)
@@ -263,12 +280,19 @@ class Scheduler:
                     print('单轮值守验证完成，已返回主菜单',flush=True)
                     break
         except KeyboardInterrupt:
-            self.b.fail('用户按 Ctrl+C 暂停',raise_error=False)
+            self.b.fail(Failure(Code.STOP,'用户按 Ctrl+C 暂停'),raise_error=False)
         except Exception as exc:
             from . import manual
             if manual.current and manual.current.once and not manual.current.reconnect:
                 manual.current.handle_failure(self.b,exc)
-            else:self.b.fail(str(exc),raise_error=False)
+            elif (manual.current and manual.current.long and manual.current.phase=='starting'
+                    and not manual.current.once and not manual.current.leaving()):
+                from .worker_watch import retry_initialization
+                retry_initialization(self.root,manual.current.request)
+            else:
+                self.b.fail(str(exc),raise_error=False)
+                from .passive import observe
+                observe(self.b,manual.current)
             raise
         finally:
             self.b.close()

@@ -38,7 +38,7 @@ class TestPause(unittest.TestCase):
         root=Path(temporary.name)
         s=manual.Session(root,{'kind':'long','task':mode,'id':'test'},Mock())
         init=Toolkit.init_option
-        with patch.object(Toolkit,'init_option',side_effect=lambda _:init(ROOT/'checks/native-release')):
+        with patch.object(Toolkit,'init_option',side_effect=lambda _:init(ROOT/'checks/generated/native-release')):
             b=Bridge(ROOT,cfg,connect=False)
         b.root=root
         c=b.controller=Screens()

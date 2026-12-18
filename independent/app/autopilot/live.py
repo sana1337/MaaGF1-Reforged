@@ -85,6 +85,7 @@ def follow(root,request,process=None):
     """Tail only this job. A slow console never blocks the game controller."""
     state=root/'state'
     job_id=request['id']
+    notice=None
     path=None
     offset=0
     deadline=time.monotonic()+180
@@ -118,27 +119,28 @@ def follow(root,request,process=None):
             if job.get('parent_id')==job_id and job.get('native_recovery'):
                 drain()
                 emit('保活','已接入恢复后的执行器')
-                return follow(root,job)
+                job_id=job['id']
+                request,process,path,offset,notice=job,None,None,0,None
+                continue
             break
         elif process is None and time.monotonic()>deadline:
             raise RuntimeError('GFL 未在 180 秒内接收启动请求')
         try:drain()
         except PermissionError:pass
         if done:
-            if request.get('kind')=='long' and job.get('status') in ('running','failed'):
+            if request.get('kind')=='long' and job.get('status') in ('running','failed','starting'):
                 from .worker_watch import retry_allowed
+                from .limits import stop_requested
                 pending=load_json(state/'request.json',{})
-                if pending.get('parent_id')==job_id or retry_allowed(root,job_id,time.time()):
-                    until=time.monotonic()+20
-                    while time.monotonic()<until:
-                        new=load_json(state/'job.json',{})
-                        if new.get('id')!=job_id:
-                            if new.get('parent_id')==job_id and new.get('native_recovery'):
-                                emit('保活','已接入恢复后的执行器')
-                                return follow(root,new)
-                            break
-                        if any((state/f).exists() for f in ('pause.request','stop.request')):break
-                        time.sleep(.25)
+                if not stop_requested(root) and (pending.get('parent_id')==job_id or retry_allowed(root,job_id,time.time())):
+                    records=[load_json(state/name,{}) for name in ('worker-recovery.json','dispatch-retry.json')]
+                    retry=max((r.get('retry_at',0) for r in records if r.get('job_id')==job_id),default=0)
+                    if notice!=retry:
+                        notice=retry
+                        remaining=max(0,int(retry-time.time()))
+                        emit('保活',f'等待重新接管，约 {remaining} 秒后重试' if remaining else '等待看护接管')
+                    time.sleep(.5)
+                    continue
             break
         time.sleep(.25)
     code=process.wait() if process is not None else 0

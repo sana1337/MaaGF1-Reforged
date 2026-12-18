@@ -140,7 +140,30 @@ def dispatch(root, job, wait=False):
                     raise RuntimeError('无法向 GFL 会话启动任务，请确认 GFL 已登录。'+message[-700:])
                 from .overlay import launch
                 launch(root)
+            if job.get('native_recovery') and process is not None:
+                # The child takes run.lock, never launch.lock. Do not release
+                # the parent's ownership on Popen alone.
+                deadline=time.monotonic()+60
+                while load_json(root/'state/job.json',{}).get('id')!=request['id']:
+                    if time.monotonic()>=deadline:
+                        # Only the directly spawned child, before any job was
+                        # accepted. Never kill an active job on a slow disk.
+                        with file_lock(root/'state/run.lock'):
+                            if load_json(root/'state/job.json',{}).get('id')==request['id']:break
+                            process.terminate()
+                            process.wait(timeout=10)
+                        raise RuntimeError('执行器未接收启动请求')
+                    if process.poll() is not None:
+                        if load_json(root/'state/job.json',{}).get('id')!=request['id']:
+                            raise RuntimeError('新执行器在接收请求前退出')
+                        break
+                    time.sleep(.2)
         except Exception as exc:
+            if job.get('native_recovery'):
+                if (load_json(root/'state/job.json',{}).get('id')==job.get('parent_id')
+                        and load_json(root/'state/request.json',{}).get('id')==request['id']):
+                    atomic_json(root/'state/request.json',old)
+                raise
             atomic_json(root/'state/job.json',{**request,'status':'failed','reason':str(exc),'at':time.time()})
             raise
     # Release launch.lock before waiting. The worker owns run.lock for its lifetime.

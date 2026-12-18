@@ -24,7 +24,7 @@ class NativeReleaseTests(unittest.TestCase):
         cfg=json.loads((ROOT/'config/settings.json').read_text('utf-8'))
         initial=set(Tasker._sink_holder)
         init=Toolkit.init_option
-        with patch.object(Toolkit,'init_option',side_effect=lambda _:init(ROOT/'checks/native-release')):
+        with patch.object(Toolkit,'init_option',side_effect=lambda _:init(ROOT/'checks/generated/native-release')):
             bridge=Bridge(ROOT,cfg,connect=False)
         controller=NoGameController()
         self.assertTrue(controller.post_connection().wait().succeeded)
